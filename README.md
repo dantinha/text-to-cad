@@ -2,8 +2,8 @@
 
 > 🌐 **English** · [Leia em Português (PT-BR)](README.pt-BR.md)
 
-[![Status](https://img.shields.io/badge/Release-v1_Complete_(M0--M5)-6366f1.svg?style=for-the-badge)](docs/architecture/visao-geral.md)
-[![Unit Tests](https://img.shields.io/badge/Unit_Tests-201_Passed_(95%25+_Cov)-10b981.svg?style=for-the-badge)](tests/)
+[![Status](<https://img.shields.io/badge/Release-v1_Complete_(M0--M5)-6366f1.svg?style=for-the-badge>)](docs/architecture/visao-geral.md)
+[![Unit Tests](<https://img.shields.io/badge/Unit_Tests-201_Passed_(95%25+_Cov)-10b981.svg?style=for-the-badge>)](tests/)
 [![E2E](https://img.shields.io/badge/Playwright_E2E-5%2F5_Passed-10b981.svg?style=for-the-badge)](e2e/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?style=for-the-badge&logo=typescript&logoColor=white)](tsconfig.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
@@ -51,8 +51,8 @@ flowchart LR
 ## ✨ Key v1 Capabilities
 
 - **AI Prompt Engine (`src/ai/`, `server/`):** Gemini Structured Outputs with recursive `$ref` schema adaptation, anti-prompt-injection system prefix, concurrency/rate limits (`1` active, `10/min`), `30s` timeout, 2-step `IRIssue[]` repair loop, and `sessionStorage`-scoped BYOK.
-- **4 Parametric Presets (`src/presets/`):** *L-Bracket*, *Flange with Holes*, *Divider Box*, and *Bushing / Spacer* — real-time sliders guarded by invariant clamping (`clampParams`).
-- **3D Viewport & `/lab` Route (`src/viewer/`, `src/app/`):** Z-up coordinate system, 4 render modes (*Solid*, *Wireframe*, *Clay*, *X-Ray*), millimetric grid, projected X/Y/Z dimensions, volume (`cm³`), triangle count, and side-by-side inspection on `/lab`.
+- **4 Parametric Presets (`src/presets/`):** _L-Bracket_, _Flange with Holes_, _Divider Box_, and _Bushing / Spacer_ — real-time sliders guarded by invariant clamping (`clampParams`).
+- **3D Viewport & `/lab` Route (`src/viewer/`, `src/app/`):** Z-up coordinate system, 4 render modes (_Solid_, _Wireframe_, _Clay_, _X-Ray_), millimetric grid, projected X/Y/Z dimensions, volume (`cm³`), triangle count, and side-by-side inspection on `/lab`.
 - **Verified Exports (`src/export/`):** Validated binary `.stl` (`80`-byte header + `50` bytes/triangle), deterministic `.scad`, and raw `.json` IR.
 - **Productivity & Accessibility (`src/app/`, `src/i18n/`):** Immutable `zustand` + `immer` store, Undo/Redo (`Ctrl+Z` / `Ctrl+Shift+Z`), `localStorage` history (up to `20` models with key redaction), WAI-ARIA mobile tabs, skip link, and centralized PT-BR UI dictionary (`src/i18n/pt-BR.ts`).
 
@@ -78,7 +78,7 @@ npm run lint && npm run typecheck && npm run build
 API credentials **never** enter the repository or browser bundle:
 
 1. **Local `.env.local`:** Copy `.env.example` to `.env.local` (git-ignored) and set `GEMINI_API_KEY`. Never use `VITE_` prefixes for secrets.
-2. **UI BYOK Mode:** Open *Chave própria (BYOK)* in the left panel; the key stays strictly in tab `sessionStorage` and travels only in the `x-user-key` header to `/api/gemini`.
+2. **UI BYOK Mode:** Open _Chave própria (BYOK)_ in the left panel; the key stays strictly in tab `sessionStorage` and travels only in the `x-user-key` header to `/api/gemini`.
 3. **Reference AI Eval (10 Prompts):** With `GEMINI_API_KEY` in `.env.local`:
    ```bash
    npm run eval:ai
