@@ -239,13 +239,13 @@ describe('proxy-core', () => {
       config: {
         temperature: number;
         responseMimeType: string;
-        responseJsonSchema: Record<string, unknown>;
+        responseJsonSchema?: Record<string, unknown>;
       };
     };
     expect(callArgs.contents).toContain('<descricao_peca>cubo 10mm</descricao_peca>');
     expect(callArgs.config.temperature).toBe(0.2);
     expect(callArgs.config.responseMimeType).toBe('application/json');
-    expect(callArgs.config.responseJsonSchema['$schema']).toBeUndefined();
+    expect(callArgs.config.responseJsonSchema).toBeUndefined();
 
     // Fluxo de reparo no servidor
     const repairRes = await handleGeminiProxyRequest({
@@ -277,6 +277,26 @@ describe('proxy-core', () => {
     });
     expect(errRes.status).toBe(502);
     expect(JSON.stringify(errRes.body)).not.toContain(byokKey);
+
+    // Sobrecarga temporária 503 UNAVAILABLE devolve mensagem amigável em PT-BR
+    const overloadedErr = Object.assign(new Error('503 UNAVAILABLE'), { status: 503 });
+    generateContent.mockRejectedValueOnce(overloadedErr);
+    const overloadedRes = await handleGeminiProxyRequest({
+      method: 'POST',
+      headers: { 'x-user-key': byokKey },
+      rawBody: JSON.stringify({ prompt: 'cubo 10mm' }),
+      env: {},
+      clientFactory,
+    });
+    expect(overloadedRes.status).toBe(503);
+    expect(overloadedRes.body).toEqual({
+      ok: false,
+      error: {
+        code: 'upstream_overloaded',
+        message:
+          'O modelo Gemini está temporariamente sobrecarregado. Tente novamente em alguns segundos.',
+      },
+    });
   });
 });
 

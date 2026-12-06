@@ -8,5 +8,5 @@ main = "server/worker.ts"
 compatibility_date = "2026-11-01"
 
 [vars]
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 RATE_LIMIT_MAX = "15"

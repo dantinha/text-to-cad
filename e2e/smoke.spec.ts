@@ -197,21 +197,21 @@ test.describe('M4 — Geração por IA (proxy /api/gemini mockado), BYOK e repar
 
     await page.unroute('**/api/gemini');
 
-    // Requisição real (sem mock!) sem chave no .env.local deve devolver HTTP 503 JSON seguro
+    // Requisição real (sem mock!) com prompt vazio valida o proxy montado sem chamar a API externa nem vazar segredo
     const realProxyRes = await page.request.post('http://localhost:5173/api/gemini', {
       headers: { 'Content-Type': 'application/json' },
-      data: { prompt: 'Cubo 20 mm' },
+      data: { prompt: '' },
     });
-    expect(realProxyRes.status()).toBe(503);
+    expect(realProxyRes.status()).toBe(400);
     expect(realProxyRes.headers()['content-type']).toContain('application/json');
     const rawBody = await realProxyRes.text();
-    expect(rawBody).not.toMatch(/AIza[0-9A-Za-z_-]{10,}/);
+    expect(rawBody).not.toMatch(/AIza[0-9A-Za-z_-]{10,}|AQ\.[0-9A-Za-z_-]{10,}/);
     const parsedBody = JSON.parse(rawBody) as {
       ok: boolean;
       error?: { code?: string; message?: string };
     };
     expect(parsedBody.ok).toBe(false);
-    expect(parsedBody.error?.code).toBe('missing_api_key');
+    expect(parsedBody.error?.code).toBe('invalid_request');
 
     expect(errors).toEqual([]);
   });

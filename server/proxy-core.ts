@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { buildGeminiIrSchema } from '../src/ai/geminiSchema';
 import {
   buildRepairPrompt,
   buildUserGenerationPrompt,
@@ -9,7 +8,7 @@ import {
 } from '../src/ai/prompts';
 import type { IRIssueCode } from '../src/core';
 
-export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 export const MAX_PROXY_BODY_BYTES = 150 * 1024;
 
 const MAX_REPAIR_JSON_BODY = 100_000;
@@ -54,7 +53,7 @@ export interface GeminiClient {
       systemInstruction: string;
       temperature: number;
       responseMimeType: string;
-      responseJsonSchema: Record<string, unknown>;
+      responseJsonSchema?: Record<string, unknown>;
       abortSignal?: AbortSignal;
     };
   }): Promise<{ text?: string }>;
@@ -104,15 +103,6 @@ const defaultClientFactory: GeminiClientFactory = (apiKey: string): GeminiClient
     return ai.models.generateContent(params);
   },
 });
-
-let cachedGeminiIrSchema: Record<string, unknown> | null = null;
-
-function getGeminiIrSchema(): Record<string, unknown> {
-  if (cachedGeminiIrSchema === null) {
-    cachedGeminiIrSchema = buildGeminiIrSchema();
-  }
-  return cachedGeminiIrSchema;
-}
 
 function hasGetMethod(headers: HeaderBag): headers is { get(name: string): string | null } {
   return 'get' in headers && typeof headers.get === 'function';
@@ -295,6 +285,10 @@ export async function handleGeminiProxyRequest(input: ProxyRequestInput): Promis
   const client = clientFactory(effectiveKey);
 
   try {
+    // Risco R-1 (ADR-001) validado ao vivo: o compilador FSM de `responseJsonSchema` do Gemini
+    // rejeita o schema recursivo completo ("too many states") ou corta `$ref` cíclico na prof. 2.
+    // JSON Mode (`responseMimeType: 'application/json'`) + few-shot dos presets + `validateIR()`
+    // + loop de reparo preservam árvores CSG completas até MAX_DEPTH=12.
     const result = await client.generateContent({
       model,
       contents,
@@ -302,7 +296,6 @@ export async function handleGeminiProxyRequest(input: ProxyRequestInput): Promis
         systemInstruction: STATIC_SYSTEM_INSTRUCTION,
         temperature: 0.2,
         responseMimeType: 'application/json',
-        responseJsonSchema: getGeminiIrSchema(),
         ...(input.abortSignal ? { abortSignal: input.abortSignal } : {}),
       },
     });
@@ -329,6 +322,14 @@ export async function handleGeminiProxyRequest(input: ProxyRequestInput): Promis
         429,
         'rate_limited',
         'Limite de taxa da API Gemini atingido. Aguarde e tente novamente.',
+      );
+    }
+
+    if (upstreamStatus === 503 || cleanMsg.includes('UNAVAILABLE')) {
+      return errorResponse(
+        503,
+        'upstream_overloaded',
+        'O modelo Gemini está temporariamente sobrecarregado. Tente novamente em alguns segundos.',
       );
     }
 
