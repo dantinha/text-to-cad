@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { expect, type Locator, type Page } from '@playwright/test';
 
 export type RenderMode = 'wireframe' | 'clay' | 'xray' | 'solid';
-export type MobileTabId = 'create' | 'view' | 'inspect';
+export type PrimaryRouteId = 'modelar' | 'biblioteca' | 'visualizacao' | 'codigo';
 
 /**
- * Page Object do Editor CAD principal (v1: IA Gemini, Presets, Histórico, Undo/Redo, Viewport 3D e Exportação).
+ * Page Object do Editor CAD Braun Studio (4 telas dedicadas + /lab + barra inferior mobile).
  */
 export class CadEditorPage {
   readonly page: Page;
@@ -13,26 +13,66 @@ export class CadEditorPage {
   readonly appStatus: Locator;
   readonly undoBtn: Locator;
   readonly redoBtn: Locator;
-  readonly viewportMetrics: Locator;
-  readonly canvas: Locator;
-  readonly dimLabelX: Locator;
-  readonly inspectorCode: Locator;
-  readonly tabScad: Locator;
-  readonly tabIr: Locator;
-  readonly exportStlBtn: Locator;
+  readonly navModelar: Locator;
+  readonly navBiblioteca: Locator;
+  readonly navVisualizacao: Locator;
+  readonly navCodigo: Locator;
   readonly navLab: Locator;
-  readonly labPage: Locator;
+  readonly mobileNavModelar: Locator;
+  readonly mobileNavBiblioteca: Locator;
+  readonly mobileNavVisualizacao: Locator;
+  readonly mobileNavCodigo: Locator;
+
+  readonly modelarPage: Locator;
+  readonly modelarActiveName: Locator;
+  readonly modelarOriginBadge: Locator;
+  readonly modelarExportStlBtn: Locator;
+  readonly quickGoCodigoBtn: Locator;
+  readonly expandStudioBtn: Locator;
+
   readonly aiPromptInput: Locator;
   readonly aiGenerateBtn: Locator;
   readonly aiByokToggle: Locator;
   readonly aiByokInput: Locator;
   readonly aiFeedback: Locator;
+  readonly openLibraryCta: Locator;
   readonly historyItems: Locator;
   readonly historyClearBtn: Locator;
   readonly historyEmpty: Locator;
-  readonly mobileTabCreate: Locator;
-  readonly mobileTabView: Locator;
-  readonly mobileTabInspect: Locator;
+
+  readonly libraryPage: Locator;
+  readonly librarySearch: Locator;
+  readonly githubSearchInput: Locator;
+  readonly githubSearchBtn: Locator;
+  readonly githubRepoCards: Locator;
+  readonly githubFallbackNotice: Locator;
+
+  readonly studioPage: Locator;
+  readonly studioPlaWeight: Locator;
+  readonly studioParamsToggle: Locator;
+  readonly studioParamsDrawer: Locator;
+  readonly studioExportStlBtn: Locator;
+  readonly studioGoCodigoBtn: Locator;
+
+  readonly codeExportPage: Locator;
+  readonly codeSummaryCard: Locator;
+  readonly summaryDimensions: Locator;
+  readonly summaryVolume: Locator;
+  readonly summaryPlaWeight: Locator;
+  readonly summaryTriangles: Locator;
+  readonly exportStlBtn: Locator;
+  readonly exportScadBtn: Locator;
+  readonly exportJsonBtn: Locator;
+  readonly exportStatus: Locator;
+  readonly tabScad: Locator;
+  readonly tabIr: Locator;
+  readonly copyCodeBtn: Locator;
+  readonly inspectorCode: Locator;
+
+  readonly viewportMetrics: Locator;
+  readonly canvas: Locator;
+  readonly dimLabelX: Locator;
+  readonly labPage: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -40,30 +80,75 @@ export class CadEditorPage {
     this.appStatus = page.getByTestId('app-status');
     this.undoBtn = page.getByTestId('undo-btn');
     this.redoBtn = page.getByTestId('redo-btn');
-    this.viewportMetrics = page.getByTestId('viewport-metrics');
-    this.canvas = page.locator('canvas');
-    this.dimLabelX = page.getByTestId('dim-label-x');
-    this.inspectorCode = page.getByTestId('inspector-code');
-    this.tabScad = page.getByTestId('tab-scad');
-    this.tabIr = page.getByTestId('tab-ir');
-    this.exportStlBtn = page.getByTestId('export-stl');
+    this.navModelar = page.getByTestId('nav-modelar');
+    this.navBiblioteca = page.getByTestId('nav-biblioteca');
+    this.navVisualizacao = page.getByTestId('nav-visualizacao');
+    this.navCodigo = page.getByTestId('nav-codigo');
     this.navLab = page.getByTestId('nav-lab');
-    this.labPage = page.getByTestId('lab-page');
+    this.mobileNavModelar = page.getByTestId('mobile-nav-modelar');
+    this.mobileNavBiblioteca = page.getByTestId('mobile-nav-biblioteca');
+    this.mobileNavVisualizacao = page.getByTestId('mobile-nav-visualizacao');
+    this.mobileNavCodigo = page.getByTestId('mobile-nav-codigo');
+
+    this.modelarPage = page.getByTestId('modelar-page');
+    this.modelarActiveName = page.getByTestId('modelar-active-name');
+    this.modelarOriginBadge = page.getByTestId('modelar-origin-badge');
+    this.modelarExportStlBtn = page.getByTestId('modelar-export-stl');
+    this.quickGoCodigoBtn = page.getByTestId('quick-go-codigo');
+    this.expandStudioBtn = page.getByTestId('expand-studio-btn');
+
     this.aiPromptInput = page.getByTestId('ai-prompt-input');
     this.aiGenerateBtn = page.getByTestId('ai-generate-btn');
     this.aiByokToggle = page.getByTestId('ai-byok-toggle');
     this.aiByokInput = page.getByTestId('ai-byok-input');
     this.aiFeedback = page.getByTestId('ai-feedback');
+    this.openLibraryCta = page.getByTestId('open-library-cta');
     this.historyItems = page.getByTestId('history-item');
     this.historyClearBtn = page.getByTestId('history-clear');
     this.historyEmpty = page.getByTestId('history-empty');
-    this.mobileTabCreate = page.getByTestId('mobile-tab-create');
-    this.mobileTabView = page.getByTestId('mobile-tab-view');
-    this.mobileTabInspect = page.getByTestId('mobile-tab-inspect');
+
+    this.libraryPage = page.getByTestId('library-page');
+    this.librarySearch = page.getByTestId('library-search');
+    this.githubSearchInput = page.getByTestId('github-search-input');
+    this.githubSearchBtn = page.getByTestId('github-search-btn');
+    this.githubRepoCards = page.getByTestId('github-repo-card');
+    this.githubFallbackNotice = page.getByTestId('github-fallback-notice');
+
+    this.studioPage = page.getByTestId('studio-page');
+    this.studioPlaWeight = page.getByTestId('studio-pla-weight');
+    this.studioParamsToggle = page.getByTestId('studio-params-toggle');
+    this.studioParamsDrawer = page.getByTestId('studio-params-drawer');
+    this.studioExportStlBtn = page.getByTestId('studio-export-stl');
+    this.studioGoCodigoBtn = page.getByTestId('studio-go-codigo');
+
+    this.codeExportPage = page.getByTestId('code-export-page');
+    this.codeSummaryCard = page.getByTestId('code-summary-card');
+    this.summaryDimensions = page.getByTestId('summary-dimensions');
+    this.summaryVolume = page.getByTestId('summary-volume');
+    this.summaryPlaWeight = page.getByTestId('summary-pla-weight');
+    this.summaryTriangles = page.getByTestId('summary-triangles');
+    this.exportStlBtn = page.getByTestId('export-stl');
+    this.exportScadBtn = page.getByTestId('export-scad');
+    this.exportJsonBtn = page.getByTestId('export-json');
+    this.exportStatus = page.getByTestId('export-status');
+    this.tabScad = page.getByTestId('tab-scad');
+    this.tabIr = page.getByTestId('tab-ir');
+    this.copyCodeBtn = page.getByTestId('copy-code');
+    this.inspectorCode = page.getByTestId('inspector-code');
+
+    this.viewportMetrics = page.getByTestId('viewport-metrics');
+    this.canvas = page.locator('canvas');
+    this.dimLabelX = page.getByTestId('dim-label-x');
+    this.labPage = page.getByTestId('lab-page');
   }
 
   async goto(): Promise<void> {
-    await this.page.goto('/');
+    await this.page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(this.appTitle).toBeVisible({ timeout: 20_000 });
+  }
+
+  async reload(): Promise<void> {
+    await this.page.reload({ waitUntil: 'domcontentloaded' });
     await expect(this.appTitle).toBeVisible({ timeout: 20_000 });
   }
 
@@ -101,17 +186,32 @@ export class CadEditorPage {
     await this.aiGenerateBtn.click();
   }
 
-  async selectMobileTab(tab: MobileTabId): Promise<void> {
-    const tabBtn = this.page.getByTestId(`mobile-tab-${tab}`);
-    await tabBtn.click();
-    await expect(tabBtn).toHaveAttribute('aria-selected', 'true');
+  async selectPrimaryNav(route: PrimaryRouteId): Promise<void> {
+    const btn = this.page.getByTestId(`nav-${route}`);
+    await btn.click();
+    await expect(btn).toHaveAttribute('aria-current', 'page');
   }
 
-  async exportStlAndAssertBinary(expectedFilename: string): Promise<void> {
-    const [download] = await Promise.all([
-      this.page.waitForEvent('download'),
-      this.exportStlBtn.click(),
-    ]);
+  async selectMobileNav(route: PrimaryRouteId): Promise<void> {
+    const btn = this.page.getByTestId(`mobile-nav-${route}`);
+    await btn.click();
+    await expect(btn).toHaveAttribute('aria-current', 'page');
+  }
+
+  async readPlaWeightGrams(): Promise<number> {
+    const raw = (await this.studioPlaWeight.textContent()) ?? '';
+    const numeric = Number(raw.replace(/[^\d,.-]/g, '').replace(',', '.'));
+    if (!Number.isFinite(numeric)) {
+      throw new Error(`Peso PLA inválido: "${raw}"`);
+    }
+    return numeric;
+  }
+
+  async exportStlAndAssertBinary(
+    expectedFilename: string,
+    button: Locator = this.exportStlBtn,
+  ): Promise<void> {
+    const [download] = await Promise.all([this.page.waitForEvent('download'), button.click()]);
     expect(download.suggestedFilename()).toBe(expectedFilename);
     const filePath = await download.path();
     expect(filePath).toBeTruthy();

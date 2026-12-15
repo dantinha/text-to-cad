@@ -40,8 +40,8 @@ interface CapturedGeminiRequestBody {
   };
 }
 
-test.describe('M3/M4/v1 — Presets Paramétricos, Exportação STL e /lab', () => {
-  test('seleciona preset, ajusta slider, renderiza em 3D e exporta arquivo .stl binário válido', async ({
+test.describe('Braun Studio — Presets Paramétricos, Código & STL e /lab', () => {
+  test('seleciona preset, ajusta slider, alterna modos, exporta .stl em Modelar e Código & STL, e valida /lab', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -50,7 +50,9 @@ test.describe('M3/M4/v1 — Presets Paramétricos, Exportação STL e /lab', () 
     const editor = new CadEditorPage(page);
     await editor.goto();
     await expect(editor.appTitle).toHaveText('Text-to-CAD');
-    await expect(editor.appStatus).toContainText('v1');
+    await expect(editor.appStatus).toContainText('v1 · Braun Studio');
+    await expect(editor.modelarPage).toBeVisible();
+    await expect(editor.navModelar).toHaveAttribute('aria-current', 'page');
 
     // Aguarda avaliação inicial do primeiro preset (Suporte em L)
     await expect(editor.viewportMetrics).toBeVisible({ timeout: 15_000 });
@@ -60,7 +62,7 @@ test.describe('M3/M4/v1 — Presets Paramétricos, Exportação STL e /lab', () 
     // Troca para Flange com Furação e ajusta o diâmetro externo via slider
     await editor.selectPreset('flange');
     await expect(editor.dimLabelX).toContainText('X 100,0 mm', { timeout: 10_000 });
-    await expect(editor.inspectorCode).toContainText('Flange com furação');
+    await expect(editor.modelarActiveName).toHaveText('Flange com Furação');
 
     await editor.setSliderParam('diametroExterno', '140');
     await expect(editor.dimLabelX).toContainText('X 140,0 mm', { timeout: 10_000 });
@@ -70,10 +72,16 @@ test.describe('M3/M4/v1 — Presets Paramétricos, Exportação STL e /lab', () 
       await editor.setRenderMode(mode);
     }
 
-    // Exporta .STL binário e valida o formato real dos bytes baixados
-    await editor.exportStlAndAssertBinary('Flange-com-Furacao.stl');
+    // Exporta .STL binário diretamente pelo atalho rápido da tela Modelar
+    await editor.exportStlAndAssertBinary('Flange-com-Furacao.stl', editor.modelarExportStlBtn);
 
-    // Navega para /lab e confirma que todos os 4 presets avaliam e exibem métricas
+    // Navega para Tela 4 (Código & STL), valida código OpenSCAD e baixa .STL por lá também
+    await editor.selectPrimaryNav('codigo');
+    await expect(editor.codeExportPage).toBeVisible();
+    await expect(editor.inspectorCode).toContainText('Flange com furação');
+    await editor.exportStlAndAssertBinary('Flange-com-Furacao.stl', editor.exportStlBtn);
+
+    // Navega para /lab e confirma que todos os 4 presets canônicos avaliam e exibem métricas
     await editor.navLab.click();
     await expect(editor.labPage).toBeVisible();
     for (const id of ['suporte-l', 'flange', 'caixa-divisorias', 'bucha']) {
@@ -86,8 +94,8 @@ test.describe('M3/M4/v1 — Presets Paramétricos, Exportação STL e /lab', () 
   });
 });
 
-test.describe('M4 — Geração por IA (proxy /api/gemini mockado), BYOK e reparo', () => {
-  test('executa loop de reparo, envia x-user-key (somente sessionStorage), renderiza/exporta STL e trata erro 429 + 503 real', async ({
+test.describe('Braun Studio — Geração por IA (proxy /api/gemini mockado), BYOK e reparo', () => {
+  test('executa loop de reparo, envia x-user-key (somente sessionStorage), inspeciona/exporta STL e trata erro 429 + 400 real', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -95,7 +103,7 @@ test.describe('M4 — Geração por IA (proxy /api/gemini mockado), BYOK e repar
 
     const editor = new CadEditorPage(page);
     await editor.goto();
-    await expect(editor.appStatus).toContainText('v1');
+    await expect(editor.appStatus).toContainText('v1 · Braun Studio');
     await expect(editor.viewportMetrics).toBeVisible({ timeout: 15_000 });
     await expect(editor.canvas).toBeVisible();
 
@@ -154,11 +162,15 @@ test.describe('M4 — Geração por IA (proxy /api/gemini mockado), BYOK e repar
     expect(capturedBodies[1]?.repair?.previousJson).toBe(JSON.stringify(INVALID_AI_IR));
     expect(capturedBodies[1]?.repair?.issues?.length).toBeGreaterThan(0);
 
-    // Valida renderização 3D da peça gerada pela IA e inspeção SCAD + IR
+    // Valida renderização 3D da peça gerada pela IA em Modelar
     await expect(editor.viewportMetrics).toBeVisible({ timeout: 15_000 });
     await expect(editor.canvas).toBeVisible();
     await expect(editor.dimLabelX).toContainText('X 40,0 mm', { timeout: 10_000 });
+    await expect(editor.modelarOriginBadge).toContainText('IA Gemini');
 
+    // Navega para Código & STL, inspeciona SCAD + IR e exporta .STL binário
+    await editor.quickGoCodigoBtn.click();
+    await expect(editor.codeExportPage).toBeVisible();
     await expect(editor.inspectorCode).toContainText('difference()');
     await expect(editor.inspectorCode).toContainText('cylinder(');
 
@@ -166,10 +178,12 @@ test.describe('M4 — Geração por IA (proxy /api/gemini mockado), BYOK e repar
     await expect(editor.inspectorCode).toContainText('Cubo com furo IA');
     await editor.tabScad.click();
 
-    // Exporta .STL binário válido do modelo gerado pela IA
-    await editor.exportStlAndAssertBinary('Cubo-com-furo-IA.stl');
+    await editor.exportStlAndAssertBinary('Cubo-com-furo-IA.stl', editor.exportStlBtn);
 
-    // Testa cenário de erro amigável (HTTP 429 com chave fake que deve ser sanitizada)
+    // Retorna para Modelar e testa cenário de erro amigável (HTTP 429 com segredo fake sanitizado)
+    await editor.selectPrimaryNav('modelar');
+    await expect(editor.modelarPage).toBeVisible();
+
     await page.unroute('**/api/gemini');
     const mockRedactionFixture = ['AIza', 'SyFakeLeakFixture99999'].join('');
     await page.route('**/api/gemini', async (route) => {
@@ -190,7 +204,7 @@ test.describe('M4 — Geração por IA (proxy /api/gemini mockado), BYOK e repar
     await expect(editor.aiFeedback).toHaveAttribute('role', 'alert', { timeout: 10_000 });
     await expect(editor.aiFeedback).toContainText('[REDACTED]');
     await expect(editor.aiFeedback).toContainText(
-      'Simplifique o prompt ou escolha um preset abaixo.',
+      'Simplifique o prompt ou escolha uma peça pronta na Biblioteca (0 tokens).',
     );
     await expect(editor.aiFeedback).not.toContainText(mockRedactionFixture);
     await expect(editor.canvas).toBeVisible();
@@ -217,7 +231,7 @@ test.describe('M4 — Geração por IA (proxy /api/gemini mockado), BYOK e repar
   });
 });
 
-test.describe('M5 — Undo/Redo, Histórico Persistente e Responsividade Mobile', () => {
+test.describe('Braun Studio — Undo/Redo e Histórico Persistente', () => {
   test('desfaz e refaz alterações via botões undo/redo e atalho Ctrl+Z fora de inputs', async ({
     page,
   }) => {
@@ -293,7 +307,7 @@ test.describe('M5 — Undo/Redo, Histórico Persistente e Responsividade Mobile'
     await page.unroute('**/api/gemini');
 
     // Recarrega a página e confirma persistência do histórico sem nenhum segredo no localStorage
-    await page.reload();
+    await editor.reload();
     await expect(editor.appStatus).toContainText('v1', { timeout: 15_000 });
     await expect(editor.viewportMetrics).toBeVisible({ timeout: 15_000 });
     await expect(editor.dimLabelX).toContainText('X 60,0 mm');
@@ -310,12 +324,14 @@ test.describe('M5 — Undo/Redo, Histórico Persistente e Responsividade Mobile'
     expect(localSnapshot.rawHistory).not.toContain('x-user-key');
     expect(localSnapshot.rawHistory).not.toMatch(/AIza[0-9A-Za-z_-]{8,}/);
 
-    // Restaura modelo da IA salvo no histórico ao clicar no item
+    // Restaura modelo da IA salvo no histórico ao clicar no item e valida código em Código & STL
     await editor.historyItemButton(0).click();
     await expect(editor.dimLabelX).toContainText('X 40,0 mm', { timeout: 10_000 });
+    await editor.selectPrimaryNav('codigo');
     await expect(editor.inspectorCode).toContainText('difference()');
 
-    // Limpa histórico e confirma estado vazio no DOM e localStorage
+    // Volta para Modelar, limpa histórico e confirma estado vazio no DOM e localStorage
+    await editor.selectPrimaryNav('modelar');
     await editor.historyClearBtn.click();
     await expect(editor.historyEmpty).toBeVisible();
     const afterClear = await page.evaluate(() =>
@@ -325,8 +341,134 @@ test.describe('M5 — Undo/Redo, Histórico Persistente e Responsividade Mobile'
 
     expect(errors).toEqual([]);
   });
+});
 
-  test('navega pelas abas responsivas no viewport mobile (390x844) e exporta STL', async ({
+test.describe('Braun Studio — 4 Telas Dedicadas & Biblioteca Open-Source (0 tokens IA)', () => {
+  test('navega Biblioteca (busca local + GitHub mock/403) -> Modelar -> Estúdio 3D (PLA/drawer/STL) -> Código & STL sem chamar /api/gemini', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    let geminiCalls = 0;
+    await page.route('**/api/gemini', async (route) => {
+      geminiCalls += 1;
+      await route.abort('failed');
+    });
+
+    await page.route('**/api.github.com/search/repositories**', async (route) => {
+      const url = route.request().url();
+      if (url.includes('gears')) {
+        await route.fulfill({
+          status: 403,
+          contentType: 'application/json; charset=utf-8',
+          body: JSON.stringify({ message: 'API rate limit exceeded' }),
+        });
+        return;
+      }
+
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json; charset=utf-8',
+        body: JSON.stringify({
+          total_count: 1,
+          items: [
+            {
+              id: 101,
+              full_name: 'BelfrySCAD/BOSL2',
+              html_url: 'https://github.com/BelfrySCAD/BOSL2',
+              description: 'Biblioteca OpenSCAD paramétrica com engrenagens, roscas e suportes.',
+              stargazers_count: 3400,
+              license: { spdx_id: 'BSD-2-Clause', name: 'BSD 2-Clause' },
+              topics: ['openscad', 'cad', 'parametric'],
+            },
+          ],
+        }),
+      });
+    });
+
+    const editor = new CadEditorPage(page);
+    await editor.goto();
+    await expect(editor.viewportMetrics).toBeVisible({ timeout: 15_000 });
+
+    // Navega para Biblioteca e verifica catálogo com 12 modelos open-source
+    await editor.selectPrimaryNav('biblioteca');
+    await expect(editor.libraryPage).toBeVisible();
+    await expect(page.locator('[data-testid^="library-card-"]')).toHaveCount(12);
+
+    // Verifica filtros por categoria
+    await page.getByTestId('library-cat-transmissao').click();
+    await expect(page.getByTestId('library-card-suporte-nema17')).toBeVisible();
+    await page.getByTestId('library-cat-all').click();
+    await expect(page.locator('[data-testid^="library-card-"]')).toHaveCount(12);
+
+    // Busca no GitHub (200 mockado -> fallback 403)
+    await editor.githubSearchInput.fill('bosl2');
+    await editor.githubSearchBtn.click();
+    await expect(editor.githubRepoCards).toHaveCount(1);
+    await expect(editor.githubRepoCards.first()).toContainText('BelfrySCAD/BOSL2');
+    await expect(
+      editor.githubRepoCards.first().locator('a[href="https://github.com/BelfrySCAD/BOSL2"]'),
+    ).toBeVisible();
+
+    await editor.githubSearchInput.fill('gears');
+    await editor.githubSearchBtn.click();
+    await expect(editor.githubFallbackNotice).toBeVisible();
+
+    // Busca local por "NEMA" e abre Suporte Motor NEMA 17 em Modelar
+    await editor.librarySearch.fill('NEMA');
+    await expect(page.locator('[data-testid^="library-card-"]')).toHaveCount(1);
+    await page.getByTestId('library-open-suporte-nema17').click();
+
+    await expect(editor.modelarPage).toBeVisible();
+    await expect(editor.modelarActiveName).toHaveText('Suporte Motor NEMA 17');
+    await expect(editor.modelarOriginBadge).toContainText('0 tokens · Biblioteca');
+    await expect(editor.viewportMetrics).toBeVisible({ timeout: 15_000 });
+
+    // Expande para Tela 3 (Estúdio 3D), valida peso PLA 20% -> 100%, drawer de parâmetros e STL
+    await editor.expandStudioBtn.click();
+    await expect(editor.studioPage).toBeVisible();
+    await expect(editor.navVisualizacao).toHaveAttribute('aria-current', 'page');
+    await expect(editor.viewportMetrics).toBeVisible({ timeout: 15_000 });
+    await expect(editor.canvas).toBeVisible();
+
+    await page.getByTestId('infill-20').click();
+    const weight20 = await editor.readPlaWeightGrams();
+    await page.getByTestId('infill-100').click();
+    const weight100 = await editor.readPlaWeightGrams();
+    expect(weight20).toBeGreaterThan(0);
+    expect(weight100).toBeGreaterThan(weight20);
+
+    await editor.studioParamsToggle.click();
+    await expect(editor.studioParamsDrawer).toBeVisible();
+    await expect(page.getByTestId('studio-slider-larguraPlaca')).toBeVisible();
+
+    await editor.exportStlAndAssertBinary('Suporte-Motor-NEMA-17.stl', editor.studioExportStlBtn);
+
+    // Avança para Tela 4 (Código & STL), valida resumo técnico, abas e exportação STL
+    await editor.studioGoCodigoBtn.click();
+    await expect(editor.codeExportPage).toBeVisible();
+    await expect(editor.navCodigo).toHaveAttribute('aria-current', 'page');
+    await expect(editor.codeSummaryCard).toBeVisible();
+    await expect(editor.summaryDimensions).not.toHaveText('--');
+    await expect(editor.summaryVolume).not.toHaveText('--');
+    await expect(editor.summaryPlaWeight).not.toHaveText('--');
+    await expect(editor.summaryTriangles).not.toHaveText('--');
+
+    await editor.tabIr.click();
+    await expect(editor.inspectorCode).toContainText('Suporte Motor NEMA 17');
+    await editor.tabScad.click();
+    await expect(editor.inspectorCode).toContainText('difference()');
+
+    await editor.exportStlAndAssertBinary('Suporte-Motor-NEMA-17.stl', editor.exportStlBtn);
+
+    expect(geminiCalls).toBe(0);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('Braun Studio — Barra Inferior Mobile (390×844)', () => {
+  test('navega pelas 4 telas pela barra inferior mobile, renderiza 3D e exporta STL', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -335,25 +477,32 @@ test.describe('M5 — Undo/Redo, Histórico Persistente e Responsividade Mobile'
     await page.setViewportSize({ width: 390, height: 844 });
     const editor = new CadEditorPage(page);
     await editor.goto();
-    await expect(editor.appStatus).toContainText('v1');
+    await expect(editor.appStatus).toContainText('v1 · Braun Studio');
 
-    // Aba Criar & Presets ativa inicialmente
-    await expect(editor.mobileTabCreate).toBeVisible();
-    await expect(editor.mobileTabCreate).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByTestId('preset-suporte-l')).toBeVisible();
-    await expect(editor.canvas).toBeHidden();
-    await expect(editor.exportStlBtn).toBeHidden();
+    // Valida os 4 botões da barra inferior Fitts's Law visíveis no mobile
+    await expect(editor.mobileNavModelar).toBeVisible();
+    await expect(editor.mobileNavBiblioteca).toBeVisible();
+    await expect(editor.mobileNavVisualizacao).toBeVisible();
+    await expect(editor.mobileNavCodigo).toBeVisible();
+    await expect(editor.mobileNavModelar).toHaveAttribute('aria-current', 'page');
+    await expect(editor.modelarPage).toBeVisible();
 
-    // Aba Visualizar 3D exibe canvas e métricas
-    await editor.selectMobileTab('view');
+    // Biblioteca pelo menu inferior
+    await editor.selectMobileNav('biblioteca');
+    await expect(editor.libraryPage).toBeVisible();
+
+    // Estúdio 3D pelo menu inferior
+    await editor.selectMobileNav('visualizacao');
+    await expect(editor.studioPage).toBeVisible();
     await expect(editor.viewportMetrics).toBeVisible({ timeout: 15_000 });
     await expect(editor.canvas).toBeVisible();
 
-    // Aba Código & STL exibe inspetor e permite exportar STL binário válido
-    await editor.selectMobileTab('inspect');
+    // Código & STL pelo menu inferior e exportação binária
+    await editor.selectMobileNav('codigo');
+    await expect(editor.codeExportPage).toBeVisible();
     await expect(editor.exportStlBtn).toBeVisible();
     await expect(editor.inspectorCode).toContainText('Suporte em L');
-    await editor.exportStlAndAssertBinary('Suporte-em-L.stl');
+    await editor.exportStlAndAssertBinary('Suporte-em-L.stl', editor.exportStlBtn);
 
     expect(errors).toEqual([]);
   });

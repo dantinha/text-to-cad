@@ -2,9 +2,9 @@
 
 > 🌐 [Read in English](README.md) · **Português (PT-BR)**
 
-[![Status](<https://img.shields.io/badge/Release-v1_Concluída_(M0--M5)-6366f1.svg?style=for-the-badge>)](docs/architecture/visao-geral.md)
-[![Testes Unitários](<https://img.shields.io/badge/Testes-201_Aprovados_(95%25+_Cov)-10b981.svg?style=for-the-badge>)](tests/)
-[![E2E](https://img.shields.io/badge/Playwright_E2E-5%2F5_Aprovados-10b981.svg?style=for-the-badge)](e2e/)
+[![Status](https://img.shields.io/badge/Release-v1.1_Braun_Studio-f97316.svg?style=for-the-badge)](docs/architecture/visao-geral.md)
+[![Testes Unitários](<https://img.shields.io/badge/Testes-253_Aprovados_(94%25+_Cov)-10b981.svg?style=for-the-badge>)](tests/)
+[![E2E](https://img.shields.io/badge/Playwright_E2E-6%2F6_Aprovados-10b981.svg?style=for-the-badge)](e2e/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?style=for-the-badge&logo=typescript&logoColor=white)](tsconfig.json)
 [![Licença: MIT](https://img.shields.io/badge/Licença-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
@@ -24,7 +24,7 @@ Pedir para um LLM gerar malhas de triângulos ou código OpenSCAD direto resulta
 - **IR CSG Validado por Contrato:** O Gemini gera apenas uma árvore CSG estruturada validada por **Zod** (`validateIR`, `MAX_NODES = 200`, mm, Z-up) com loop automático de reparo (até `2` reenvios com diagnósticos `IRIssue[]`).
 - **Kernel CAD WASM em Web Worker:** A geometria é avaliada fora da thread principal pelo **manifold-3d** (timeout de `10s`, cancelamento via `AbortSignal`, `MeshData` zero-copy) e exportada como `.stl` binário verificado (`84 + 50 * triCount` bytes), `.scad` determinístico ou `.json`.
 - **Proxy Blindado e Higiene de Segredos:** Proxy `/api/gemini` no servidor (middleware Vite em dev + Cloudflare Worker com CORS _fail-closed_, teto de stream de `150 KB` e rate limit) + opção **BYOK** isolada em `sessionStorage` + bloqueio de segredos no pré-commit e CI (`check:secrets` + `gitleaks`).
-- **Rigor de Engenharia Verificado:** **201 testes unitários (20 suítes)**, **95,22% de cobertura de statements / 97,06% de lines**, **5/5 testes E2E Playwright** (desktop e mobile), TypeScript `strict` e ADRs ([`ADR-001`](docs/adr/ADR-001-stack.md), [`ADR-002`](docs/adr/ADR-002-ir-contrato.md)).
+- **Rigor de Engenharia Verificado:** **253 testes unitários (22 suítes)**, **94,85% de cobertura de statements / 96,75% de lines**, **6/6 testes E2E Playwright** (desktop e mobile), TypeScript `strict` e ADRs ([`ADR-001`](docs/adr/ADR-001-stack.md), [`ADR-002`](docs/adr/ADR-002-ir-contrato.md)).
 
 ---
 
@@ -50,11 +50,12 @@ flowchart LR
 
 ## ✨ Funcionalidades da v1
 
-- **Prompt IA em PT-BR (`src/ai/`, `server/`):** Structured Outputs no Gemini com adaptação para `$ref` recursivo, proteção anti-prompt-injection, rate limit (`1` por vez, `10/min`), timeout de `30s`, loop automático de reparo (até `2` reenvios) e **BYOK** isolado em `sessionStorage`.
-- **4 Presets Paramétricos (`src/presets/`):** _Suporte em L_, _Flange com Furação_, _Caixa com Divisórias_ e _Bucha / Espaçador_, com sliders instantâneos e invariantes protegidos (`clampParams`).
+- **Design Laranja Braun em 4 Telas (`src/app/`, `src/components/ui/`):** Estética grafite anodizado (`#0B0C0E` / `#14161A` / `#F97316`, `Space Grotesk` + `JetBrains Mono`) dividida em **Modelar** (`/`), **Biblioteca Open-Source** (`/biblioteca`), **Estúdio 3D** (`/visualizacao` com estimador de peso PLA `20%`/`50%`/`100%` e drawer de sliders) e **Código & STL** (`/codigo`), além de `/lab` e barra inferior mobile (`390×844`).
+- **Biblioteca Open-Source (`src/presets/`, `src/app/githubLibrary.ts` — 0 tokens IA):** **12 modelos paramétricos** (4 presets canônicos + 8 peças mecânicas inspiradas em `BOSL2`, `MCAD`, `Voron-2` e `NopSCADlib`: Suporte NEMA 17, Engrenagem Cilíndrica, Porca Sextavada, Cantoneira Perfil 2020, Polia Guia, Presilha de Cabo, Adaptador de Tubo e Placa de Montagem) + explorador de repositórios OpenSCAD no GitHub com validação estrita `https://github.com/` e fallback offline.
+- **Prompt IA em PT-BR (`src/ai/`, `server/`):** Gemini JSON Mode (`gemini-3.5-flash-lite` padrão, **10/10** na 1ª tentativa em `npm run eval:ai`), proteção anti-prompt-injection, rate limit (`1` por vez, `10/min`), timeout de `30s`, loop automático de reparo (até `2` reenvios) e **BYOK** isolado em `sessionStorage`.
 - **Viewport 3D & Rota `/lab` (`src/viewer/`, `src/app/`):** eixo Z para cima, 4 modos (_Sólido_, _Wireframe_, _Argila_, _Raio-X_), grid milimétrico, cotas X/Y/Z, volume em cm³, contagem de triângulos e inspeção lado a lado em `/lab`.
 - **Exportação Verificada (`src/export/`):** `.stl` binário verificado (header 80 bytes + `50` bytes/triângulo), código `.scad` determinístico e `.json` do IR.
-- **Produtividade & A11y (`src/app/`, `src/i18n/`):** store imutável (`zustand` + `immer`), Desfazer/Refazer (`Ctrl+Z` / `Ctrl+Shift+Z`), histórico de até `20` modelos no `localStorage` (com redação de chaves), abas mobile WAI-ARIA, skip link e dicionário centralizado em `src/i18n/pt-BR.ts`.
+- **Produtividade & A11y (`src/app/`, `src/i18n/`):** store imutável (`zustand` + `immer`), Desfazer/Refazer (`Ctrl+Z` / `Ctrl+Shift+Z`), histórico de até `20` modelos no `localStorage` (com redação de chaves), abas WAI-ARIA, skip link e dicionário centralizado em `src/i18n/pt-BR.ts`.
 
 ---
 
@@ -64,10 +65,10 @@ Requer **Node 22+**.
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173 (editor) e http://localhost:5173/lab
-npm test             # 201 testes unitários em 20 suítes (Vitest)
-npm run coverage     # cobertura mínima de 80% (95%+ atingida)
-npm run e2e          # 5 testes Playwright end-to-end (antes: npx playwright install chromium)
+npm run dev          # http://localhost:5173 (Modelar, /biblioteca, /visualizacao, /codigo, /lab)
+npm test             # 253 testes unitários em 22 suítes (Vitest)
+npm run coverage     # cobertura mínima de 80% (94%+ atingida)
+npm run e2e          # 6 testes Playwright end-to-end (antes: npx playwright install chromium)
 npm run lint && npm run typecheck && npm run build
 ```
 

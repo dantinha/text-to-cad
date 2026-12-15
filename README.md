@@ -2,9 +2,9 @@
 
 > 🌐 **English** · [Leia em Português (PT-BR)](README.pt-BR.md)
 
-[![Status](<https://img.shields.io/badge/Release-v1_Complete_(M0--M5)-6366f1.svg?style=for-the-badge>)](docs/architecture/visao-geral.md)
-[![Unit Tests](<https://img.shields.io/badge/Unit_Tests-201_Passed_(95%25+_Cov)-10b981.svg?style=for-the-badge>)](tests/)
-[![E2E](https://img.shields.io/badge/Playwright_E2E-5%2F5_Passed-10b981.svg?style=for-the-badge)](e2e/)
+[![Status](https://img.shields.io/badge/Release-v1.1_Braun_Studio-f97316.svg?style=for-the-badge)](docs/architecture/visao-geral.md)
+[![Unit Tests](<https://img.shields.io/badge/Unit_Tests-253_Passed_(94%25+_Cov)-10b981.svg?style=for-the-badge>)](tests/)
+[![E2E](https://img.shields.io/badge/Playwright_E2E-6%2F6_Passed-10b981.svg?style=for-the-badge)](e2e/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?style=for-the-badge&logo=typescript&logoColor=white)](tsconfig.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
@@ -24,7 +24,7 @@ Asking an LLM to write raw OpenSCAD code or raw triangle meshes produces broken 
 - **Structured CSG Intermediate Representation (IR):** Gemini outputs only a strict JSON CSG tree validated by **Zod** (`validateIR`, `MAX_NODES = 200`, mm, Z-up) with an automated self-repair loop (up to `2` retries passing `IRIssue[]` diagnostics back to the model).
 - **WASM CAD Kernel in a Web Worker:** Geometry is evaluated off the main thread by **manifold-3d** (`10s` timeout, `AbortSignal` cancellation, zero-copy transferable `MeshData`) and exported as verified binary `.stl` (`84 + 50 * triCount` bytes), deterministic `.scad`, or `.json`.
 - **Hardened AI Proxy & Secret Hygiene:** Server-side `/api/gemini` proxy (Vite dev middleware + Cloudflare Worker with fail-closed CORS, `150 KB` stream cap, and sliding-window rate limiting) + optional **BYOK** strictly isolated in `sessionStorage` + pre-commit & CI secret scanning (`check:secrets` + `gitleaks`).
-- **Verified Engineering Rigor:** **201 unit tests (20 suites)**, **95.22% statement / 97.06% line coverage**, **5/5 Playwright E2E tests** (desktop & mobile), TypeScript `strict`, and ADRs ([`ADR-001`](docs/adr/ADR-001-stack.md), [`ADR-002`](docs/adr/ADR-002-ir-contrato.md)).
+- **Verified Engineering Rigor:** **253 unit tests (22 suites)**, **94.85% statement / 96.75% line coverage**, **6/6 Playwright E2E tests** (desktop & mobile), TypeScript `strict`, and ADRs ([`ADR-001`](docs/adr/ADR-001-stack.md), [`ADR-002`](docs/adr/ADR-002-ir-contrato.md)).
 
 ---
 
@@ -50,11 +50,12 @@ flowchart LR
 
 ## ✨ Key v1 Capabilities
 
-- **AI Prompt Engine (`src/ai/`, `server/`):** Gemini Structured Outputs with recursive `$ref` schema adaptation, anti-prompt-injection system prefix, concurrency/rate limits (`1` active, `10/min`), `30s` timeout, 2-step `IRIssue[]` repair loop, and `sessionStorage`-scoped BYOK.
-- **4 Parametric Presets (`src/presets/`):** _L-Bracket_, _Flange with Holes_, _Divider Box_, and _Bushing / Spacer_ — real-time sliders guarded by invariant clamping (`clampParams`).
+- **Braun Machining Orange 4-Screen Workspace (`src/app/`, `src/components/ui/`):** Industrial dark-graphite design (`#0B0C0E` / `#14161A` / `#F97316`, `Space Grotesk` + `JetBrains Mono`) split into 4 focused screens — **Modelar** (`/`), **Biblioteca Open-Source** (`/biblioteca`), **Estúdio 3D** (`/visualizacao` with `20%`/`50%`/`100%` PLA weight estimator & slide-out parameter drawer), and **Código & STL** (`/codigo`) — plus `/lab` and a thumb-zone mobile bottom bar (`390×844`).
+- **Open-Source CAD Library (`src/presets/`, `src/app/githubLibrary.ts` — 0 AI tokens):** **12 parametric models** (4 canonical presets + 8 mechanical parts inspired by `BOSL2`, `MCAD`, `Voron-2`, and `NopSCADlib`: NEMA 17 Mount, Spur Gear, Hex Nut, 2020 T-Slot Bracket, Pulley Wheel, Cable Clip, Pipe Adapter, Mounting Plate) plus curated & live public GitHub OpenSCAD repository search with strict `https://github.com/` URL validation and offline fallback.
+- **AI Prompt Engine (`src/ai/`, `server/`):** Gemini JSON Mode (`gemini-3.5-flash-lite` default, verified **10/10** on 1st try in `npm run eval:ai`), anti-prompt-injection system prefix, concurrency/rate limits (`1` active, `10/min`), `30s` timeout, 2-step `IRIssue[]` repair loop, and `sessionStorage`-scoped BYOK.
 - **3D Viewport & `/lab` Route (`src/viewer/`, `src/app/`):** Z-up coordinate system, 4 render modes (_Solid_, _Wireframe_, _Clay_, _X-Ray_), millimetric grid, projected X/Y/Z dimensions, volume (`cm³`), triangle count, and side-by-side inspection on `/lab`.
 - **Verified Exports (`src/export/`):** Validated binary `.stl` (`80`-byte header + `50` bytes/triangle), deterministic `.scad`, and raw `.json` IR.
-- **Productivity & Accessibility (`src/app/`, `src/i18n/`):** Immutable `zustand` + `immer` store, Undo/Redo (`Ctrl+Z` / `Ctrl+Shift+Z`), `localStorage` history (up to `20` models with key redaction), WAI-ARIA mobile tabs, skip link, and centralized PT-BR UI dictionary (`src/i18n/pt-BR.ts`).
+- **Productivity & Accessibility (`src/app/`, `src/i18n/`):** Immutable `zustand` + `immer` store, Undo/Redo (`Ctrl+Z` / `Ctrl+Shift+Z`), `localStorage` history (up to `20` models with key redaction), WAI-ARIA tabs & keyboard focus management, skip link, and centralized PT-BR UI dictionary (`src/i18n/pt-BR.ts`).
 
 ---
 
@@ -64,10 +65,10 @@ Requires **Node.js 22+**.
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173 (editor) and http://localhost:5173/lab
-npm test             # 201 unit tests across 20 suites (Vitest)
-npm run coverage     # >=80% coverage gate (95%+ achieved)
-npm run e2e          # 5 Playwright E2E tests (run: npx playwright install chromium)
+npm run dev          # http://localhost:5173 (Modelar, /biblioteca, /visualizacao, /codigo, /lab)
+npm test             # 253 unit tests across 22 suites (Vitest)
+npm run coverage     # >=80% coverage gate (94%+ achieved)
+npm run e2e          # 6 Playwright E2E tests (run: npx playwright install chromium)
 npm run lint && npm run typecheck && npm run build
 ```
 
@@ -105,7 +106,8 @@ API credentials **never** enter the repository or browser bundle:
 src/core/      Frozen IR contract, Zod schema, validation guardrails & OpenSCAD emitter
 src/kernel/    WASM CSG evaluation via manifold-3d in isolated Web Worker
 src/viewer/    React Three Fiber 3D viewport (Z-up, 4 render modes, dimensions)
-src/presets/   4 parametric CAD models + invariant clamping
+src/presets/     12 parametric CAD models (4 canonical + 8 open-source catalog) & clamping
+src/components/  Braun UI primitives (Button, Badge, Card, Input via CVA + tailwind-merge)
 src/export/    Binary .stl, .scad, and .json exporters
 src/ai/        Gemini client, adapted schema, prompts, rate limiter & BYOK
 server/        Hardened /api/gemini proxy (Vite dev middleware + Cloudflare Worker)
