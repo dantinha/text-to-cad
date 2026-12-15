@@ -100,15 +100,16 @@ export function Viewport3D({
 
   return (
     <section
+      data-testid="viewport-3d"
       aria-label="Viewport 3D interativo"
-      className={`relative flex h-full min-h-[340px] w-full flex-col overflow-hidden bg-zinc-950 text-zinc-100 ${className}`}
+      className={`relative flex h-full min-h-[340px] w-full flex-col overflow-hidden bg-[#0B0C0E] text-[#F3F4F6] ${className}`}
     >
       {/* Barra superior de controles técnicos */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-2 p-3 select-none">
         <div
           role="group"
           aria-label="Modos de renderização"
-          className="pointer-events-auto inline-flex items-center gap-0.5 rounded-md border border-zinc-800 bg-zinc-900/95 p-0.5 backdrop-blur-sm"
+          className="pointer-events-auto inline-flex items-center gap-0.5 rounded-md border border-[#2A2E37] bg-[#14161A]/95 p-0.5 backdrop-blur-sm"
         >
           {RENDER_MODES.map((mode) => {
             const Icon = MODE_ICONS[mode.id];
@@ -122,10 +123,10 @@ export function Viewport3D({
                 aria-pressed={isActive}
                 title={mode.shortHint}
                 onClick={() => handleSelectMode(mode.id)}
-                className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500 ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#F97316] ${
                   isActive
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100'
+                    ? 'bg-[#F97316] font-semibold text-[#0B0C0E]'
+                    : 'text-[#D1D5DB] hover:bg-[#1C1F26] hover:text-[#F3F4F6]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -142,7 +143,7 @@ export function Viewport3D({
             aria-label="Centralizar visualização no modelo"
             disabled={!mesh || loading}
             onClick={handleFitView}
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900/95 px-2.5 py-1.5 text-xs font-medium text-zinc-200 backdrop-blur-sm transition-colors duration-150 hover:bg-zinc-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#2A2E37] bg-[#14161A]/95 px-2.5 py-1.5 text-xs font-medium text-[#F3F4F6] backdrop-blur-sm transition-colors duration-150 hover:border-[#3A404D] hover:bg-[#1C1F26] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#F97316] disabled:cursor-not-allowed disabled:opacity-45"
           >
             <Focus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Centralizar</span>
@@ -154,10 +155,10 @@ export function Viewport3D({
             aria-label="Alternar cotas e grade"
             aria-pressed={effectiveShowHelpers}
             onClick={handleToggleHelpers}
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium backdrop-blur-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500 ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium backdrop-blur-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#F97316] ${
               effectiveShowHelpers
-                ? 'border-indigo-500/60 bg-zinc-900/95 text-indigo-300 hover:bg-zinc-800'
-                : 'border-zinc-800 bg-zinc-900/95 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
+                ? 'border-[#F97316]/60 bg-[#F97316]/15 text-[#FDBA74] hover:bg-[#F97316]/25'
+                : 'border-[#2A2E37] bg-[#14161A]/95 text-[#9CA3AF] hover:bg-[#1C1F26] hover:text-[#F3F4F6]'
             }`}
           >
             <Ruler className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -172,10 +173,10 @@ export function Viewport3D({
         tabIndex={0}
         role="region"
         aria-label="Cena 3D interativa. Arraste para orbitar, use a roda do mouse para zoom e as setas do teclado para mover."
-        className="relative h-full w-full flex-1 select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-indigo-500"
+        className="relative h-full w-full flex-1 select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#F97316]"
       >
         <Canvas frameloop="demand" camera={INITIAL_CAMERA} dpr={CANVAS_DPR}>
-          <color attach="background" args={['#09090b']} />
+          <color attach="background" args={['#0b0c0e']} />
           <ambientLight intensity={0.55} />
           <directionalLight position={[80, -60, 120]} intensity={1.15} />
           <directionalLight position={[-70, 80, -40]} intensity={0.4} color="#cbd5e1" />
@@ -199,7 +200,7 @@ export function Viewport3D({
                 dimensionRefs.current.x = el;
               }}
               data-testid="dim-label-x"
-              className="absolute top-0 left-0 whitespace-nowrap rounded border border-red-500/40 bg-zinc-900/90 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-zinc-200"
+              className="absolute top-0 left-0 whitespace-nowrap rounded border border-red-500/45 bg-[#14161A]/95 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#F3F4F6]"
             >
               X {formatMillimeters(metrics.sizeX)} mm
             </span>
@@ -208,7 +209,7 @@ export function Viewport3D({
                 dimensionRefs.current.y = el;
               }}
               data-testid="dim-label-y"
-              className="absolute top-0 left-0 whitespace-nowrap rounded border border-emerald-500/40 bg-zinc-900/90 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-zinc-200"
+              className="absolute top-0 left-0 whitespace-nowrap rounded border border-emerald-500/45 bg-[#14161A]/95 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#F3F4F6]"
             >
               Y {formatMillimeters(metrics.sizeY)} mm
             </span>
@@ -217,7 +218,7 @@ export function Viewport3D({
                 dimensionRefs.current.z = el;
               }}
               data-testid="dim-label-z"
-              className="absolute top-0 left-0 whitespace-nowrap rounded border border-blue-500/40 bg-zinc-900/90 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-zinc-200"
+              className="absolute top-0 left-0 whitespace-nowrap rounded border border-sky-500/45 bg-[#14161A]/95 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#F3F4F6]"
             >
               Z {formatMillimeters(metrics.sizeZ)} mm
             </span>
@@ -231,11 +232,12 @@ export function Viewport3D({
           data-testid="viewport-empty"
           className="pointer-events-none absolute inset-0 flex items-center justify-center p-6"
         >
-          <div className="flex max-w-xs flex-col items-center rounded-lg border border-zinc-800 bg-zinc-900/90 px-5 py-4 text-center backdrop-blur-sm">
-            <Cuboid className="mb-2 h-6 w-6 text-zinc-400" aria-hidden="true" />
-            <p className="text-sm font-medium text-zinc-200">Nenhum modelo 3D carregado</p>
-            <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-              Descreva uma peça ou escolha um preset para visualizar a geometria paramétrica.
+          <div className="flex max-w-xs flex-col items-center rounded-lg border border-[#2A2E37] bg-[#14161A]/95 px-5 py-4 text-center backdrop-blur-sm">
+            <Cuboid className="mb-2 h-6 w-6 text-[#F97316]" aria-hidden="true" />
+            <p className="text-sm font-medium text-[#F3F4F6]">Nenhum modelo 3D carregado</p>
+            <p className="mt-1 text-xs leading-relaxed text-[#9CA3AF]">
+              Descreva uma peça ou escolha um modelo na Biblioteca para visualizar a geometria
+              paramétrica.
             </p>
           </div>
         </div>
@@ -247,16 +249,16 @@ export function Viewport3D({
           data-testid="viewport-loading"
           role="status"
           aria-live="polite"
-          className="absolute inset-0 z-20 flex items-center justify-center bg-zinc-950/65 p-6 backdrop-blur-[1px]"
+          className="absolute inset-0 z-20 flex items-center justify-center bg-[#0B0C0E]/70 p-6 backdrop-blur-[1px]"
         >
-          <div className="flex items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3">
+          <div className="flex items-center gap-3 rounded-lg border border-[#2A2E37] bg-[#14161A] px-4 py-3">
             <Loader2
-              className="h-4 w-4 animate-spin text-indigo-400 motion-reduce:animate-none"
+              className="h-4 w-4 animate-spin text-[#F97316] motion-reduce:animate-none"
               aria-hidden="true"
             />
             <div className="text-left">
-              <p className="text-xs font-medium text-zinc-100">Gerando malha 3D...</p>
-              <p className="text-[11px] text-zinc-400">Avaliando geometria sólida no kernel</p>
+              <p className="text-xs font-medium text-[#F3F4F6]">Gerando malha 3D...</p>
+              <p className="text-[11px] text-[#9CA3AF]">Avaliando geometria sólida no kernel</p>
             </div>
           </div>
         </div>
@@ -268,13 +270,13 @@ export function Viewport3D({
           data-testid="viewport-error"
           role="alert"
           aria-live="assertive"
-          className="absolute inset-0 z-20 flex items-center justify-center bg-zinc-950/75 p-6 select-text"
+          className="absolute inset-0 z-20 flex items-center justify-center bg-[#0B0C0E]/80 p-6 select-text"
         >
-          <div className="flex max-w-sm items-start gap-3 rounded-lg border border-red-900/70 bg-zinc-900 px-4 py-3">
+          <div className="flex max-w-sm items-start gap-3 rounded-lg border border-red-900/70 bg-[#14161A] px-4 py-3">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" aria-hidden="true" />
             <div className="text-left">
               <p className="text-xs font-semibold text-red-300">Falha ao avaliar geometria 3D</p>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-300">{error}</p>
+              <p className="mt-1 text-xs leading-relaxed text-[#D1D5DB]">{error}</p>
             </div>
           </div>
         </div>
@@ -285,24 +287,24 @@ export function Viewport3D({
         {metrics && !(hasError && !loading) ? (
           <div
             data-testid="viewport-metrics"
-            className="pointer-events-auto rounded-md border border-zinc-800 bg-zinc-900/90 px-3 py-2 backdrop-blur-sm select-text"
+            className="pointer-events-auto rounded-md border border-[#2A2E37] bg-[#14161A]/95 px-3 py-2 backdrop-blur-sm select-text"
           >
             <dl className="grid grid-cols-3 gap-x-4 gap-y-0.5 text-[11px]">
               <div>
-                <dt className="uppercase tracking-wider text-zinc-400">Dimensões</dt>
-                <dd className="font-mono font-medium tabular-nums text-zinc-100">
+                <dt className="uppercase tracking-wider text-[#9CA3AF]">Dimensões</dt>
+                <dd className="font-mono font-medium tabular-nums text-[#F3F4F6]">
                   {metrics.formattedDimensions}
                 </dd>
               </div>
               <div className="text-right">
-                <dt className="uppercase tracking-wider text-zinc-400">Volume</dt>
-                <dd className="font-mono font-medium tabular-nums text-zinc-100">
+                <dt className="uppercase tracking-wider text-[#9CA3AF]">Volume</dt>
+                <dd className="font-mono font-medium tabular-nums text-[#F3F4F6]">
                   {metrics.formattedVolume}
                 </dd>
               </div>
               <div className="text-right">
-                <dt className="uppercase tracking-wider text-zinc-400">Triângulos</dt>
-                <dd className="font-mono font-medium tabular-nums text-zinc-100">
+                <dt className="uppercase tracking-wider text-[#9CA3AF]">Triângulos</dt>
+                <dd className="font-mono font-medium tabular-nums text-[#F3F4F6]">
                   {metrics.formattedTriangles}
                 </dd>
               </div>
@@ -312,7 +314,7 @@ export function Viewport3D({
           <span />
         )}
 
-        <div className="hidden rounded border border-zinc-800/80 bg-zinc-900/80 px-2 py-1 font-mono text-[10px] text-zinc-400 select-none sm:block">
+        <div className="hidden rounded border border-[#2A2E37] bg-[#14161A]/90 px-2 py-1 font-mono text-[10px] text-[#9CA3AF] select-none sm:block">
           Z↑ · Arrastar: orbitar · Roda: zoom · Direito / Setas: mover
         </div>
       </div>

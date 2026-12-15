@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BYOK_SESSION_KEY } from '@/ai/byok';
-import { PRESETS } from '@/presets';
+import { LIBRARY_MODELS, PRESETS } from '@/presets';
 import {
   clearHistory,
   HISTORY_STORAGE_KEY,
@@ -12,7 +12,7 @@ import {
   saveHistory,
   type ModelSnapshot,
 } from '@/app/history';
-import { createCadStore, MAX_UNDO } from '@/app/store';
+import { createCadStore, MAX_UNDO, pathnameToRoute, routeToPathname } from '@/app/store';
 import { cubeDoc } from '../fixtures/ir';
 
 function makeSnapshot(overrides: Partial<ModelSnapshot> = {}): ModelSnapshot {
@@ -342,5 +342,38 @@ describe('store.ts (Zustand + Immer + Undo/Redo)', () => {
     store.getState().commitCurrentToHistory();
     expect(store.getState().lastEditGroup).toBeNull();
     expect(store.getState().history[0]?.source).toBe('preset');
+  });
+
+  it('inicializa paramsByPreset com todos os 12 LIBRARY_MODELS, mapeia 5 rotas e gerencia infillPercent', () => {
+    expect(pathnameToRoute('/')).toBe('modelar');
+    expect(pathnameToRoute('/biblioteca')).toBe('biblioteca');
+    expect(pathnameToRoute('/biblioteca/')).toBe('biblioteca');
+    expect(pathnameToRoute('/visualizacao')).toBe('visualizacao');
+    expect(pathnameToRoute('/codigo')).toBe('codigo');
+    expect(pathnameToRoute('/lab')).toBe('lab');
+    expect(pathnameToRoute('/rota-desconhecida')).toBe('modelar');
+
+    expect(routeToPathname('modelar')).toBe('/');
+    expect(routeToPathname('biblioteca')).toBe('/biblioteca');
+    expect(routeToPathname('visualizacao')).toBe('/visualizacao');
+    expect(routeToPathname('codigo')).toBe('/codigo');
+    expect(routeToPathname('lab')).toBe('/lab');
+
+    const store = createCadStore();
+    expect(Object.keys(store.getState().paramsByPreset)).toHaveLength(LIBRARY_MODELS.length);
+    for (const model of LIBRARY_MODELS) {
+      expect(store.getState().paramsByPreset[model.id]).toEqual(model.defaultParams);
+    }
+
+    // Seleciona modelo do catálogo expandido (além dos 4 presets rápidos)
+    store.getState().selectPreset('suporte-nema17');
+    expect(store.getState().selectedPresetId).toBe('suporte-nema17');
+
+    // Infill PLA padrão 20% e alternância para 50% e 100%
+    expect(store.getState().infillPercent).toBe(20);
+    store.getState().setInfillPercent(50);
+    expect(store.getState().infillPercent).toBe(50);
+    store.getState().setInfillPercent(100);
+    expect(store.getState().infillPercent).toBe(100);
   });
 });

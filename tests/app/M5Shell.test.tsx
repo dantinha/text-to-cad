@@ -180,93 +180,55 @@ describe('Marco 5 (F8): Shell v1, Undo/Redo, Histórico, Abas Mobile e Cobertura
     expect(flangeBtn.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('alterna abas mobile com clique e teclado (ArrowRight/ArrowLeft/Home/End), foco e role="tabpanel"', async () => {
-    Object.defineProperty(window, 'matchMedia', {
-      configurable: true,
-      writable: true,
-      value: vi.fn().mockImplementation((query: string) => ({
-        matches: query.includes('1023px'),
-        media: query,
-        onchange: null,
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      })),
-    });
-
+  it('navega pelas 4 telas na barra inferior mobile (zona do polegar) com aria-current e atualização de URL', async () => {
     await act(async () => {
       root.render(<App />);
     });
     await flushAsync();
 
-    const tabCreate = container.querySelector(
-      '[data-testid="mobile-tab-create"]',
+    const mobileModelar = container.querySelector(
+      '[data-testid="mobile-nav-modelar"]',
     ) as HTMLButtonElement;
-    const tabView = container.querySelector('[data-testid="mobile-tab-view"]') as HTMLButtonElement;
-    const tabInspect = container.querySelector(
-      '[data-testid="mobile-tab-inspect"]',
+    const mobileBiblioteca = container.querySelector(
+      '[data-testid="mobile-nav-biblioteca"]',
+    ) as HTMLButtonElement;
+    const mobileStudio = container.querySelector(
+      '[data-testid="mobile-nav-visualizacao"]',
+    ) as HTMLButtonElement;
+    const mobileCodigo = container.querySelector(
+      '[data-testid="mobile-nav-codigo"]',
     ) as HTMLButtonElement;
 
-    const panelCreate = container.querySelector('#editor-panel-create') as HTMLElement;
-    const panelView = container.querySelector('#editor-panel-view') as HTMLElement;
-    const panelInspect = container.querySelector('#editor-panel-inspect') as HTMLElement;
+    expect(mobileModelar.getAttribute('aria-current')).toBe('page');
+    expect(mobileModelar.className).toContain('min-h-[48px]');
 
-    expect(tabCreate.getAttribute('aria-selected')).toBe('true');
-    expect(tabCreate.tabIndex).toBe(0);
-    expect(tabView.tabIndex).toBe(-1);
-    expect(tabInspect.tabIndex).toBe(-1);
-    expect(panelCreate.classList.contains('flex')).toBe(true);
-    expect(panelCreate.classList.contains('hidden')).toBe(false);
-    expect(panelView.classList.contains('hidden')).toBe(true);
-    expect(panelInspect.classList.contains('lg:flex-none')).toBe(true);
-    expect(panelCreate.getAttribute('role')).toBe('tabpanel');
-    expect(panelCreate.getAttribute('aria-labelledby')).toBe('mobile-tab-create');
-
-    // ArrowRight -> view + foco real + tabIndex atualizado
-    tabCreate.focus();
     await act(async () => {
-      tabCreate.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      mobileBiblioteca.click();
     });
-    expect(tabView.getAttribute('aria-selected')).toBe('true');
-    expect(tabView.tabIndex).toBe(0);
-    expect(tabCreate.tabIndex).toBe(-1);
-    expect(document.activeElement).toBe(tabView);
-    expect(panelView.classList.contains('flex')).toBe(true);
-    expect(panelView.classList.contains('hidden')).toBe(false);
-    expect(panelCreate.classList.contains('hidden')).toBe(true);
+    expect(mobileBiblioteca.getAttribute('aria-current')).toBe('page');
+    expect(window.location.pathname).toBe('/biblioteca');
+    expect(container.querySelector('[data-testid="library-page"]')).not.toBeNull();
 
-    // End -> inspect
     await act(async () => {
-      tabView.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+      mobileStudio.click();
     });
-    expect(tabInspect.getAttribute('aria-selected')).toBe('true');
-    expect(tabInspect.tabIndex).toBe(0);
-    expect(document.activeElement).toBe(tabInspect);
-    expect(panelInspect.classList.contains('flex')).toBe(true);
-    expect(panelInspect.getAttribute('role')).toBe('tabpanel');
-    expect(panelInspect.getAttribute('aria-labelledby')).toBe('mobile-tab-inspect');
+    expect(mobileStudio.getAttribute('aria-current')).toBe('page');
+    expect(window.location.pathname).toBe('/visualizacao');
+    expect(container.querySelector('[data-testid="studio-page"]')).not.toBeNull();
 
-    // ArrowLeft -> view
     await act(async () => {
-      tabInspect.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+      mobileCodigo.click();
     });
-    expect(tabView.getAttribute('aria-selected')).toBe('true');
-    expect(document.activeElement).toBe(tabView);
+    expect(mobileCodigo.getAttribute('aria-current')).toBe('page');
+    expect(window.location.pathname).toBe('/codigo');
+    expect(container.querySelector('[data-testid="code-export-page"]')).not.toBeNull();
 
-    // Home -> create
     await act(async () => {
-      tabView.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+      mobileModelar.click();
     });
-    expect(tabCreate.getAttribute('aria-selected')).toBe('true');
-    expect(document.activeElement).toBe(tabCreate);
-
-    // Clique direto na aba inspect
-    await act(async () => {
-      tabInspect.click();
-    });
-    expect(tabInspect.getAttribute('aria-selected')).toBe('true');
+    expect(mobileModelar.getAttribute('aria-current')).toBe('page');
+    expect(window.location.pathname).toBe('/');
+    expect(container.querySelector('[data-testid="modelar-page"]')).not.toBeNull();
   });
 
   it('HistoryPanel exibe estado vazio, restaura item ao clicar e limpa histórico', async () => {
@@ -315,7 +277,7 @@ describe('Marco 5 (F8): Shell v1, Undo/Redo, Histórico, Abas Mobile e Cobertura
     const secondBtn = container.querySelector(
       '[data-testid="history-item-1"]',
     ) as HTMLButtonElement;
-    expect(secondBtn.textContent).toContain('Preset');
+    expect(secondBtn.textContent).toContain(PT_BR.history.badgePreset);
     expect(secondBtn.textContent).toContain('--:--');
 
     await act(async () => {

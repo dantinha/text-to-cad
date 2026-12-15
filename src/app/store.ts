@@ -3,8 +3,9 @@ import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import { validateIR, type IRDocument } from '@/core';
 import { PT_BR } from '@/i18n/pt-BR';
-import { getPresetById, PRESETS, type ParamValues } from '@/presets';
+import { getPresetById, LIBRARY_MODELS, PRESETS, type ParamValues } from '@/presets';
 import type { AiPromptFeedback } from './AiPromptPanel';
+import type { InfillPercent } from './cadMetrics';
 import {
   clearHistory as clearPersistedHistory,
   createSnapshotId,
@@ -14,11 +15,40 @@ import {
   type ModelSnapshot,
 } from './history';
 
-export type AppRoute = 'editor' | 'lab';
+export type AppRoute = 'modelar' | 'biblioteca' | 'visualizacao' | 'codigo' | 'lab';
 export type SourceMode = 'preset' | 'ai';
-export type MobileTab = 'create' | 'view' | 'inspect';
 
 export const MAX_UNDO = 30;
+
+const ROUTE_TO_PATH: Readonly<Record<AppRoute, string>> = Object.freeze({
+  modelar: '/',
+  biblioteca: '/biblioteca',
+  visualizacao: '/visualizacao',
+  codigo: '/codigo',
+  lab: '/lab',
+});
+
+/** Mapeia `window.location.pathname` para uma das rotas da aplicação. */
+export function pathnameToRoute(pathname: string): AppRoute {
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  switch (normalized) {
+    case '/biblioteca':
+      return 'biblioteca';
+    case '/visualizacao':
+      return 'visualizacao';
+    case '/codigo':
+      return 'codigo';
+    case '/lab':
+      return 'lab';
+    default:
+      return 'modelar';
+  }
+}
+
+/** Mapeia uma rota interna para o respectivo pathname URL. */
+export function routeToPathname(route: AppRoute): string {
+  return ROUTE_TO_PATH[route];
+}
 
 export interface AiModelState {
   readonly doc: IRDocument | null;
@@ -41,7 +71,7 @@ export interface CadState {
   readonly aiModel: AiModelState;
   readonly aiGenerating: boolean;
   readonly aiFeedback: AiPromptFeedback;
-  readonly mobileTab: MobileTab;
+  readonly infillPercent: InfillPercent;
   readonly history: ModelSnapshot[];
   readonly undoStack: UndoEntry[];
   readonly redoStack: UndoEntry[];
@@ -51,7 +81,7 @@ export interface CadState {
 
 export interface CadActions {
   setRoute: (route: AppRoute) => void;
-  setMobileTab: (tab: MobileTab) => void;
+  setInfillPercent: (percent: InfillPercent) => void;
   setAiGenerating: (generating: boolean) => void;
   setAiFeedback: (feedback: AiPromptFeedback) => void;
   selectPreset: (presetId: string) => void;
@@ -81,11 +111,12 @@ function resolveDefaultPresetId(): string {
 const DEFAULT_PRESET_ID = resolveDefaultPresetId();
 
 function buildDefaultParamsByPreset(): Record<string, ParamValues> {
-  return Object.fromEntries(PRESETS.map((p) => [p.id, { ...p.defaultParams }]));
+  return Object.fromEntries(LIBRARY_MODELS.map((p) => [p.id, { ...p.defaultParams }]));
 }
 
 function readInitialRoute(): AppRoute {
-  return typeof window !== 'undefined' && window.location.pathname === '/lab' ? 'lab' : 'editor';
+  if (typeof window === 'undefined') return 'modelar';
+  return pathnameToRoute(window.location.pathname);
 }
 
 function cloneParamsByPreset(
@@ -180,7 +211,7 @@ function createInitialState(): CadState {
     aiModel: { doc: null, prompt: '', evalSeq: 0 },
     aiGenerating: false,
     aiFeedback: IDLE_FEEDBACK,
-    mobileTab: 'create',
+    infillPercent: 20,
     history: loadHistory(),
     undoStack: [],
     redoStack: [],
@@ -200,9 +231,9 @@ export function createCadStore() {
           state.route = route;
         }),
 
-      setMobileTab: (tab) =>
+      setInfillPercent: (percent) =>
         set((state) => {
-          state.mobileTab = tab;
+          state.infillPercent = percent;
         }),
 
       setAiGenerating: (generating) =>
@@ -235,9 +266,9 @@ export function createCadStore() {
         set((state) => {
           const preset = getPresetById(state.selectedPresetId);
           if (!preset) return;
-          const current = state.paramsByPreset[preset.id] ?? preset.defaultParams;
-          const clamped = preset.clampParams({ ...current, [key]: value });
-          if (state.sourceMode === 'preset' && paramsEqual(current, clamped)) {
+          const currentParams = state.paramsByPreset[preset.id] ?? preset.defaultParams;
+          const clamped = preset.clampParams({ ...currentParams, [key]: value });
+          if (state.sourceMode === 'preset' && paramsEqual(currentParams, clamped)) {
             return;
           }
           const groupKey = `param:${preset.id}:${key}`;
@@ -254,9 +285,9 @@ export function createCadStore() {
         set((state) => {
           const preset = getPresetById(state.selectedPresetId);
           if (!preset) return;
-          const current = state.paramsByPreset[preset.id] ?? preset.defaultParams;
+          const currentParams = state.paramsByPreset[preset.id] ?? preset.defaultParams;
           state.lastEditGroup = null;
-          if (state.sourceMode === 'preset' && paramsEqual(current, preset.defaultParams)) {
+          if (state.sourceMode === 'preset' && paramsEqual(currentParams, preset.defaultParams)) {
             return;
           }
           pushUndoEntry(state.undoStack, captureUndoEntry(state));

@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import {
   type ComponentRef,
   type RefObject,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -112,7 +113,7 @@ export function CadHelpers({
     [mesh],
   );
 
-  const syncDimensionOverlay = (): void => {
+  const syncDimensionOverlay = useCallback((): void => {
     if (!onProjectDimensions || !labelPositions || !showHelpers) return;
 
     const cam = camera as THREE.Camera & { updateMatrixWorld?: () => void };
@@ -127,7 +128,7 @@ export function CadHelpers({
       y: projectPointToScreen(labelPositions.y, camera, width, height),
       z: projectPointToScreen(labelPositions.z, camera, width, height),
     });
-  };
+  }, [onProjectDimensions, labelPositions, showHelpers, camera, size?.width, size?.height]);
 
   const bboxGeometry = useMemo(() => {
     if (!metrics) return null;
@@ -165,10 +166,17 @@ export function CadHelpers({
 
   useEffect(() => {
     const anim = animRef.current;
+    return () => {
+      anim.active = false;
+      lastFitRef.current.controls = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const anim = animRef.current;
     if (!mesh || !metrics) {
-      return () => {
-        anim.active = false;
-      };
+      anim.active = false;
+      return;
     }
 
     const controls = controlsRef.current;
@@ -177,9 +185,7 @@ export function CadHelpers({
     const isNewControls = controls !== lastFitRef.current.controls;
 
     if (!isManualFit && !isNewMesh && !isNewControls) {
-      return () => {
-        anim.active = false;
-      };
+      return;
     }
 
     lastFitRef.current = { mesh, fitRequestId, controls };
@@ -203,29 +209,19 @@ export function CadHelpers({
         controls.target.set(pose.target[0], pose.target[1], pose.target[2]);
         controls.update();
       }
-      syncDimensionOverlay();
       invalidate();
-      return () => {
-        anim.active = false;
-        lastFitRef.current.controls = null;
-      };
+      return;
     }
 
     anim.goalPosition.set(pose.position[0], pose.position[1], pose.position[2]);
     anim.goalTarget.set(pose.target[0], pose.target[1], pose.target[2]);
     anim.active = true;
-    syncDimensionOverlay();
     invalidate();
-
-    return () => {
-      anim.active = false;
-      lastFitRef.current.controls = null;
-    };
-  });
+  }, [mesh, metrics, fitRequestId, camera, prefersReducedMotion, invalidate]);
 
   useEffect(() => {
     syncDimensionOverlay();
-  });
+  }, [syncDimensionOverlay, fitRequestId, prefersReducedMotion]);
 
   useFrame((_, delta) => {
     const anim = animRef.current;

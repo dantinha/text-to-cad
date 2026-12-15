@@ -148,6 +148,19 @@ describe('Integração M4: AiPromptPanel e modo IA no App', () => {
     expect(feedback?.getAttribute('role')).toBe('status');
     expect(feedback?.textContent).toContain('Modelo gerado pela IA e validado.');
 
+    const quickStlBtn = container.querySelector(
+      '[data-testid="modelar-export-stl"]',
+    ) as HTMLButtonElement;
+    expect(quickStlBtn.disabled).toBe(false);
+
+    // Navega para Código & STL para inspecionar o OpenSCAD gerado e os botões de exportação
+    const goCodeBtn = container.querySelector(
+      '[data-testid="quick-go-codigo"]',
+    ) as HTMLButtonElement;
+    await act(async () => {
+      goCodeBtn.click();
+    });
+
     const inspector = container.querySelector('[data-testid="inspector-code"]');
     expect(inspector?.textContent).toContain('cube(');
 
@@ -194,7 +207,7 @@ describe('Integração M4: AiPromptPanel e modo IA no App', () => {
     const feedback = container.querySelector('[data-testid="ai-feedback"]');
     expect(feedback?.getAttribute('role')).toBe('alert');
     expect(feedback?.textContent).toContain('Não foi possível gerar um modelo 3D válido');
-    expect(feedback?.textContent).toContain('Simplifique o prompt ou escolha um preset abaixo.');
+    expect(feedback?.textContent).toContain(PT_BR.ai.errorTip);
 
     mockGenerateIR.mockResolvedValueOnce(
       err({
@@ -366,6 +379,14 @@ describe('Integração M4: AiPromptPanel e modo IA no App', () => {
     expect(flangeBtn.getAttribute('aria-pressed')).toBe('true');
     expect(container.querySelector('[data-testid="param-slider-diametroExterno"]')).not.toBeNull();
     expect(mockEvaluate).toHaveBeenCalledTimes(1);
+
+    const activeName = container.querySelector('[data-testid="modelar-active-name"]');
+    expect(activeName?.textContent).toContain('Flange com Furação');
+
+    const navCodigo = container.querySelector('[data-testid="nav-codigo"]') as HTMLButtonElement;
+    await act(async () => {
+      navCodigo.click();
+    });
 
     const inspector = container.querySelector('[data-testid="inspector-code"]');
     expect(inspector?.textContent).toContain('Flange com furação');

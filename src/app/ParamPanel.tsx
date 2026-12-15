@@ -1,6 +1,8 @@
-import { RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, BookOpen, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { Badge, Button } from '@/components/ui';
 import { PT_BR } from '@/i18n/pt-BR';
-import type { ParamValues, PresetDefinition } from '@/presets';
+import { LIBRARY_MODELS, type ParamValues, type PresetDefinition } from '@/presets';
+import { formatParamValue } from './cadMetrics';
 
 export interface ParamPanelProps {
   readonly presets: readonly PresetDefinition[];
@@ -10,19 +12,12 @@ export interface ParamPanelProps {
   readonly onSelectPreset: (presetId: string) => void;
   readonly onChangeParam: (key: string, value: number) => void;
   readonly onResetParams: () => void;
-}
-
-const VALUE_FORMATTER = new Intl.NumberFormat('pt-BR', {
-  maximumFractionDigits: 2,
-});
-
-function formatParamValue(value: number, unit: 'mm' | 'un'): string {
-  const formatted = VALUE_FORMATTER.format(value);
-  return unit === 'mm' ? `${formatted} mm` : formatted;
+  readonly onOpenLibrary?: () => void;
 }
 
 /**
- * Painel esquerdo (M3/M4/M5): seleção dos 4 presets e sliders paramétricos em mm/un.
+ * Painel esquerdo da tela Modelar: seleção rápida dos 4 presets canônicos,
+ * atalho para os 12 modelos open-source da Biblioteca e sliders paramétricos em mm/un.
  */
 export function ParamPanel({
   presets,
@@ -32,18 +27,26 @@ export function ParamPanel({
   onSelectPreset,
   onChangeParam,
   onResetParams,
+  onOpenLibrary,
 }: ParamPanelProps) {
+  const isCatalogModelSelected =
+    !isAiActive && !presets.some((preset) => preset.id === selectedPreset.id);
+
   return (
     <section aria-label="Presets e parâmetros do modelo" className="flex shrink-0 flex-col">
-      {/* Lista de presets */}
-      <div className="border-b border-zinc-800 p-3">
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-          {PT_BR.presets.sectionTitle}
-        </p>
+      {/* Peças rápidas + link Biblioteca */}
+      <div className="border-b border-[#2A2E37] bg-[#14161A]/60 p-3.5">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+            {PT_BR.presets.sectionTitle}
+          </p>
+          <Badge variant="success">{PT_BR.library.zeroTokensBadge}</Badge>
+        </div>
+
         <div
           role="group"
           aria-label="Selecionar modelo paramétrico"
-          className="grid grid-cols-2 gap-1.5 lg:grid-cols-1"
+          className="grid grid-cols-2 gap-1.5"
         >
           {presets.map((preset) => {
             const active = !isAiActive && preset.id === selectedPreset.id;
@@ -54,46 +57,75 @@ export function ParamPanel({
                 aria-pressed={active}
                 data-testid={`preset-${preset.id}`}
                 onClick={() => onSelectPreset(preset.id)}
-                className={`flex flex-col rounded border px-2.5 py-2 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500 ${
+                className={`flex cursor-pointer flex-col rounded-md border px-2.5 py-2 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#F97316] ${
                   active
-                    ? 'border-indigo-500/60 bg-indigo-600/15 text-zinc-100'
-                    : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800/80'
+                    ? 'border-[#F97316]/70 bg-[#F97316]/15 text-[#F3F4F6]'
+                    : 'border-[#2A2E37] bg-[#1C1F26] text-[#D1D5DB] hover:border-[#3A404D] hover:bg-[#242832]'
                 }`}
               >
-                <span className="text-xs font-medium">{preset.name}</span>
-                <span className="mt-0.5 line-clamp-1 text-[11px] text-zinc-400">
+                <span className="truncate text-xs font-medium">{preset.name}</span>
+                <span className="mt-0.5 line-clamp-1 text-[10px] text-[#9CA3AF]">
                   {preset.description}
                 </span>
               </button>
             );
           })}
         </div>
+
+        {onOpenLibrary ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="open-library-cta"
+            onClick={onOpenLibrary}
+            className="mt-2.5 w-full justify-between"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <BookOpen className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
+              <span>Ver {LIBRARY_MODELS.length} peças na Biblioteca</span>
+            </span>
+            <ArrowRight className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
+          </Button>
+        ) : null}
       </div>
 
       {/* Sliders paramétricos */}
-      <div className="flex flex-col p-3">
+      <div className="flex flex-col bg-[#14161A]/40 p-3.5">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{PT_BR.presets.paramsTitle}</span>
+          <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-[#F97316]" aria-hidden="true" />
+            <span className="truncate">{PT_BR.presets.paramsTitle}</span>
           </div>
 
           {!isAiActive ? (
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               data-testid="reset-params"
               aria-label={PT_BR.presets.resetDefaultAria}
               onClick={onResetParams}
-              className="inline-flex items-center gap-1 rounded border border-zinc-800 bg-zinc-900 px-2 py-1 text-[11px] text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500"
+              className="h-6 px-2 text-[11px]"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               <span>{PT_BR.presets.resetDefault}</span>
-            </button>
+            </Button>
           ) : null}
         </div>
 
+        {isCatalogModelSelected ? (
+          <div
+            data-testid="active-catalog-banner"
+            className="mb-3 flex items-center justify-between gap-2 rounded-md border border-[#F97316]/40 bg-[#F97316]/10 px-2.5 py-1.5 text-[11px]"
+          >
+            <span className="truncate font-medium text-[#F3F4F6]">{selectedPreset.name}</span>
+            <Badge variant="accent">Catálogo</Badge>
+          </div>
+        ) : null}
+
         {isAiActive ? (
-          <p className="rounded border border-zinc-800 bg-zinc-900/70 px-2.5 py-2 text-[11px] leading-relaxed text-zinc-400">
+          <p className="rounded-md border border-[#2A2E37] bg-[#1C1F26]/70 px-2.5 py-2 text-[11px] leading-relaxed text-[#9CA3AF]">
             {PT_BR.presets.aiActiveHint}
           </p>
         ) : (
@@ -105,12 +137,12 @@ export function ParamPanel({
               return (
                 <div key={spec.key} className="space-y-1">
                   <div className="flex items-baseline justify-between gap-2">
-                    <label htmlFor={inputId} className="text-xs text-zinc-300">
+                    <label htmlFor={inputId} className="text-xs text-[#D1D5DB]">
                       {spec.label}
                     </label>
                     <span
                       data-testid={`param-value-${spec.key}`}
-                      className="font-mono text-xs font-medium tabular-nums text-indigo-300"
+                      className="font-mono text-xs font-medium tabular-nums text-[#FDBA74]"
                     >
                       {formattedCurrent}
                     </span>
@@ -126,9 +158,9 @@ export function ParamPanel({
                     aria-label={`${spec.label} (${spec.unit})`}
                     aria-valuetext={formattedCurrent}
                     onChange={(e) => onChangeParam(spec.key, Number(e.target.value))}
-                    className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-zinc-800 accent-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                    className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#2A2E37] accent-[#F97316] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
                   />
-                  <div className="flex justify-between font-mono text-[10px] tabular-nums text-zinc-400">
+                  <div className="flex justify-between font-mono text-[10px] tabular-nums text-[#9CA3AF]">
                     <span>{formatParamValue(spec.min, spec.unit)}</span>
                     <span>{formatParamValue(spec.max, spec.unit)}</span>
                   </div>

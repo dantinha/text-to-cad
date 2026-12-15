@@ -22,3 +22,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# skills de terceiros instaladas localmente (mantém .agents/plugins/ versionado)
+.agents/skills/
+skills-lock.json

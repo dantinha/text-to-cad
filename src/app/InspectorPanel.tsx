@@ -1,5 +1,6 @@
 import { Check, Code2, Copy, Download, FileCode, FileJson } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui';
 import type { IRDocument, MeshData } from '@/core';
 import {
   exportIrJsonBlob,
@@ -37,7 +38,7 @@ const INSPECTOR_TABS: readonly { readonly id: InspectorTab; readonly label: stri
 ];
 
 /**
- * Painel direito: exportação (.stl, .scad, .json) e inspetor de código com abas WAI-ARIA.
+ * Painel de exportação (.stl, .scad, .json) e inspetor de código com abas WAI-ARIA no tema Braun.
  */
 export function InspectorPanel({
   id,
@@ -164,12 +165,12 @@ export function InspectorPanel({
       role={role}
       aria-labelledby={ariaLabelledBy}
       aria-label={role ? undefined : 'Exportação e inspetor de código CAD'}
-      className={`w-full shrink-0 flex-col border-t border-zinc-800 bg-zinc-900/50 lg:flex lg:h-auto lg:w-[380px] lg:flex-none lg:border-t-0 lg:border-l xl:w-[420px] ${className}`}
+      className={`w-full shrink-0 flex-col border-t border-[#2A2E37] bg-[#14161A] lg:flex lg:h-auto lg:w-[380px] lg:flex-none lg:border-t-0 lg:border-l xl:w-[420px] ${className}`}
     >
       {/* Barra de exportação */}
-      <div className="border-b border-zinc-800 px-3 py-2.5">
+      <div className="border-b border-[#2A2E37] px-3.5 py-2.5">
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
             {PT_BR.inspector.exportTitle}
           </span>
           <span
@@ -184,46 +185,50 @@ export function InspectorPanel({
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="md"
             data-testid="export-stl"
             disabled={!mesh || loading}
             aria-label={PT_BR.inspector.downloadStlAria}
             onClick={handleExportStl}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-400 disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex-1"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{PT_BR.inspector.downloadStl}</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="md"
             data-testid="export-scad"
             disabled={!doc}
             aria-label="Baixar código OpenSCAD (.scad)"
             onClick={handleExportScad}
-            className="inline-flex items-center gap-1 rounded border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-45"
           >
             <FileCode className="h-3.5 w-3.5" aria-hidden="true" />
             <span>.SCAD</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="md"
             data-testid="export-json"
             disabled={!doc}
             aria-label="Baixar árvore IR em JSON"
             onClick={handleExportJson}
-            className="inline-flex items-center gap-1 rounded border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-45"
           >
             <FileJson className="h-3.5 w-3.5" aria-hidden="true" />
             <span>.JSON</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Cabeçalho das abas de código */}
-      <div className="flex items-center justify-between border-b border-zinc-800 px-3 py-2">
+      <div className="flex items-center justify-between border-b border-[#2A2E37] px-3.5 py-2">
         <div role="tablist" aria-label={PT_BR.inspector.tabsAriaLabel} className="flex gap-1">
           {INSPECTOR_TABS.map((tab, idx) => {
             const isSelected = activeTab === tab.id;
@@ -243,8 +248,10 @@ export function InspectorPanel({
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500 ${
-                  isSelected ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#F97316] ${
+                  isSelected
+                    ? 'border-[#F97316]/60 bg-[#F97316]/15 text-[#FDBA74]'
+                    : 'border-transparent text-[#9CA3AF] hover:bg-[#1C1F26] hover:text-[#F3F4F6]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -254,14 +261,15 @@ export function InspectorPanel({
           })}
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           data-testid="copy-code"
           aria-label={
             copied ? 'Código copiado para a área de transferência' : 'Copiar código exibido'
           }
           onClick={() => void handleCopy()}
-          className="inline-flex items-center gap-1.5 rounded border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500"
         >
           {copied ? (
             <>
@@ -274,14 +282,14 @@ export function InspectorPanel({
               <span>{PT_BR.inspector.copy}</span>
             </>
           )}
-        </button>
+        </Button>
         <span className="sr-only" aria-live="polite">
           {copied ? 'Código copiado para a área de transferência.' : ''}
         </span>
       </div>
 
-      <div className="border-b border-zinc-800/80 bg-zinc-950/40 px-3 py-1.5 text-[11px] text-zinc-400">
-        <span className="font-medium text-zinc-300">{modelName}</span>
+      <div className="border-b border-[#2A2E37] bg-[#0B0C0E]/60 px-3.5 py-1.5 text-[11px] text-[#9CA3AF]">
+        <span className="font-medium text-[#F3F4F6]">{modelName}</span>
         {' · '}
         <span className="font-mono">{modelSubtitle}</span>
       </div>
@@ -291,11 +299,11 @@ export function InspectorPanel({
         role="tabpanel"
         aria-labelledby={activeTabButtonId}
         tabIndex={0}
-        className="min-h-0 flex-1 overflow-auto p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500"
+        className="min-h-0 flex-1 overflow-auto bg-[#0B0C0E] p-3.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#F97316]"
       >
         <pre
           data-testid="inspector-code"
-          className="font-mono text-xs leading-relaxed text-zinc-300"
+          className="font-mono text-xs leading-relaxed text-[#D1D5DB]"
         >
           <code>{activeTab === 'scad' ? scadCode : irJson}</code>
         </pre>

@@ -24,6 +24,8 @@ export default defineConfig({
         'src/presets/**',
         'src/ai/**',
         'src/app/**',
+        'src/components/**',
+        'src/lib/**',
         'src/i18n/**',
         'server/**',
       ],

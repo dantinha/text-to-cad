@@ -1,1 +1,32 @@
 @import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-braun-bg: #0b0c0e;
+  --color-braun-surface: #14161a;
+  --color-braun-surface-2: #1c1f26;
+  --color-braun-border: #2a2e37;
+  --color-braun-text: #f3f4f6;
+  --color-braun-muted: #9ca3af;
+  --color-braun-accent: #f97316;
+  --color-braun-accent-hover: #fb923c;
+  --color-braun-accent-fg: #0b0c0e;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-braun-bg);
+  color: var(--color-braun-text);
+  font-family: var(--font-sans);
+}
+
+/* Barras de rolagem sutis no estilo industrial Braun */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2a2e37 #0b0c0e;
+}
