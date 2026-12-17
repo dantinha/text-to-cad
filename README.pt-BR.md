@@ -84,15 +84,17 @@ A chave **nunca** entra no repositório nem no bundle do navegador:
 
 ---
 
-## ☁️ Deploy (Cloudflare Pages + Worker)
+## ☁️ Deploy (Cloudflare Workers + Static Assets)
 
-- **Frontend:** gere `dist/` com `npm run build` e publique no Cloudflare Pages.
-- **Proxy `/api/gemini`:** definido em [`server/worker.ts`](server/worker.ts) e [`wrangler.toml`](wrangler.toml) com CORS _fail-closed_ por padrão se `ALLOWED_ORIGINS` não estiver definido:
-  ```bash
-  npx wrangler secret put GEMINI_API_KEY
-  npx wrangler secret put ALLOWED_ORIGINS
-  npx wrangler deploy
-  ```
+Deploy unificado servindo a SPA React (`dist/`, incluindo `/biblioteca`, `/visualizacao`, `/codigo`, `/lab`) e o proxy blindado `/api/gemini` + `/api/health` na **mesma origem HTTPS** via [`wrangler.toml`](wrangler.toml) e [`server/worker.ts`](server/worker.ts):
+
+```bash
+npx wrangler login
+npx wrangler secret put GEMINI_API_KEY
+npm run deploy
+```
+
+> **Nota:** Requisições da mesma origem do Worker já são autorizadas automaticamente; configure `npx wrangler secret put ALLOWED_ORIGINS` apenas se outro domínio precisar acessar a API. Também é possível conectar este repositório direto em **Cloudflare Dashboard → Workers & Pages → Import a repository** (`Build command: npm run build`, `Deploy command: npx wrangler deploy`).
 
 ---
 

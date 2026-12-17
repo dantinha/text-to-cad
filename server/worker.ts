@@ -1,4 +1,5 @@
 import {
+  DEFAULT_GEMINI_MODEL,
   handleGeminiProxyRequest,
   isOriginAllowed,
   MAX_PROXY_BODY_BYTES,
@@ -11,9 +12,15 @@ const DEFAULT_IP_RATE_LIMIT_MAX = 15;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const MAX_TRACKED_IPS = 1_000;
 const GEMINI_ENDPOINT_PATH = '/api/gemini';
+const HEALTH_ENDPOINT_PATH = '/api/health';
+
+export interface AssetsBinding {
+  fetch(request: Request): Promise<Response>;
+}
 
 export interface WorkerEnv extends ProxyEnv {
   readonly RATE_LIMIT_MAX?: string;
+  readonly ASSETS?: AssetsBinding;
 }
 
 export interface WorkerHandler {
@@ -170,7 +177,19 @@ export function createWorkerHandler(deps: WorkerDeps = {}): WorkerHandler {
   return {
     async fetch(request: Request, env: WorkerEnv): Promise<Response> {
       const url = new URL(request.url);
+      if (url.pathname === HEALTH_ENDPOINT_PATH && request.method.toUpperCase() === 'GET') {
+        return jsonResponse(200, {
+          ok: true,
+          service: 'text-to-cad',
+          model: env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL,
+          hasServerKey: Boolean(env.GEMINI_API_KEY?.trim()),
+        });
+      }
+
       if (url.pathname !== GEMINI_ENDPOINT_PATH) {
+        if (!url.pathname.startsWith('/api/') && env.ASSETS) {
+          return env.ASSETS.fetch(request);
+        }
         return jsonResponse(404, {
           ok: false,
           error: { code: 'not_found', message: 'Rota não encontrada.' },

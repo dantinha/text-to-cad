@@ -3,6 +3,7 @@ node_modules/
 dist/
 coverage/
 .vite/
+.wrangler/
 *.tsbuildinfo
 
 # segredos: NUNCA versionar

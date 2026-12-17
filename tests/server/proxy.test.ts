@@ -714,4 +714,35 @@ describe('Cloudflare Worker', () => {
     );
     expect(afterEvict.status).toBe(200);
   });
+
+  it('responde GET /api/health sem vazar segredos e delega rotas não-API ao binding ASSETS', async () => {
+    const handler = createWorkerHandler();
+    const assetsFetch = vi
+      .fn<(req: Request) => Promise<Response>>()
+      .mockResolvedValue(new Response('<html>SPA</html>', { status: 200 }));
+
+    const env = {
+      GEMINI_API_KEY: makeFakeGoogleKey('HEALTHKEY'),
+      ASSETS: { fetch: assetsFetch },
+    };
+
+    const healthRes = await handler.fetch(new Request('https://cad.workers.dev/api/health'), env);
+    expect(healthRes.status).toBe(200);
+    const healthText = await healthRes.text();
+    expect(healthText).not.toContain('AIza');
+    expect(JSON.parse(healthText)).toEqual({
+      ok: true,
+      service: 'text-to-cad',
+      model: DEFAULT_GEMINI_MODEL,
+      hasServerKey: true,
+    });
+
+    const spaRes = await handler.fetch(new Request('https://cad.workers.dev/biblioteca'), env);
+    expect(spaRes.status).toBe(200);
+    expect(assetsFetch).toHaveBeenCalledTimes(1);
+
+    const unknownApi = await handler.fetch(new Request('https://cad.workers.dev/api/other'), env);
+    expect(unknownApi.status).toBe(404);
+    expect(assetsFetch).toHaveBeenCalledTimes(1);
+  });
 });

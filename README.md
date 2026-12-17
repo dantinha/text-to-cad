@@ -88,15 +88,17 @@ API credentials **never** enter the repository or browser bundle:
 
 ---
 
-## ☁️ Deployment (Cloudflare Pages + Worker)
+## ☁️ Deployment (Cloudflare Workers + Static Assets)
 
-- **Frontend:** Build `dist/` via `npm run build` and deploy to Cloudflare Pages.
-- **Proxy `/api/gemini`:** Configured in [`server/worker.ts`](server/worker.ts) and [`wrangler.toml`](wrangler.toml) with **fail-closed CORS** when `ALLOWED_ORIGINS` is unset:
-  ```bash
-  npx wrangler secret put GEMINI_API_KEY
-  npx wrangler secret put ALLOWED_ORIGINS
-  npx wrangler deploy
-  ```
+Unified single deployment serving both the React SPA (`dist/`, including `/biblioteca`, `/visualizacao`, `/codigo`, `/lab`) and the hardened `/api/gemini` + `/api/health` proxy on the **same HTTPS origin** via [`wrangler.toml`](wrangler.toml) and [`server/worker.ts`](server/worker.ts):
+
+```bash
+npx wrangler login
+npx wrangler secret put GEMINI_API_KEY
+npm run deploy
+```
+
+> **Note:** Same-origin browser requests are allowed automatically; set `npx wrangler secret put ALLOWED_ORIGINS` only if an additional frontend origin needs CORS access. You can also connect this repository directly in **Cloudflare Dashboard → Workers & Pages → Import a repository** (`Build command: npm run build`, `Deploy command: npx wrangler deploy`).
 
 ---
 
