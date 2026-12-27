@@ -1,7 +1,8 @@
 # Text-to-CAD 🧊
 
-> 🌐 [Read in English](README.md) · **Português (PT-BR)**
+> 🌐 [Read in English](README.md) · **Português (PT-BR)** · 🚀 **[Acessar Online (Cloudflare Workers)](https://text-to-cad.text-to-cad.workers.dev)**
 
+[![Demo Online](https://img.shields.io/badge/Demo_Online-text--to--cad.workers.dev-f97316.svg?style=for-the-badge&logo=cloudflare&logoColor=white)](https://text-to-cad.text-to-cad.workers.dev)
 [![Status](https://img.shields.io/badge/Release-v1.1_Braun_Studio-f97316.svg?style=for-the-badge)](docs/architecture/visao-geral.md)
 [![Testes Unitários](<https://img.shields.io/badge/Testes-253_Aprovados_(94%25+_Cov)-10b981.svg?style=for-the-badge>)](tests/)
 [![E2E](https://img.shields.io/badge/Playwright_E2E-6%2F6_Aprovados-10b981.svg?style=for-the-badge)](e2e/)
